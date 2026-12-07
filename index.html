@@ -1,33 +1,36 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0e6048">
-  <meta name="description" content="Plan podróży do Neapolu 11–16.12.2026 z mapą i przewodnikiem bezglutenowym.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icon.svg">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIINfQ3ynh/HDGiJ6yZV9zzTtmI3nZ2u9B0=" crossorigin="">
-  <link rel="stylesheet" href="styles.css">
-  <title>Neapol 2026</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Neapol">
+<meta name="theme-color" content="#1F3864">
+<title>Neapol 11–16.12</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="leaflet.css">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div><strong>Neapol</strong><span>11–16.12.2026</span></div>
-  <button id="installBtn" hidden>Zainstaluj</button>
+<header class="top" id="top">
+  <div class="brand">🍕 Neapol <span>11–16.12.2026</span></div>
+  <nav class="days" id="dayTabs"></nav>
 </header>
-<main id="app" aria-live="polite"></main>
-<nav class="bottom-nav" aria-label="Nawigacja">
-  <button data-tab="plan" class="active"><b>🗓</b><span>Plan</span></button>
-  <button data-tab="map"><b>🗺</b><span>Mapa</span></button>
-  <button data-tab="food"><b>🍕</b><span>Jedzenie</span></button>
-  <button data-tab="gf"><b>🌾</b><span>Bez glutenu</span></button>
-  <button data-tab="more"><b>⋯</b><span>Więcej</span></button>
+<main id="view"></main>
+<nav class="bottom" id="bottom">
+  <button data-page="plan" class="active">📅<span>Plan</span></button>
+  <button data-page="map">🗺️<span>Mapa</span></button>
+  <button data-page="gf">🌾<span>Bez glutenu</span></button>
+  <button data-page="food">🍕<span>Jedzenie</span></button>
+  <button data-page="more">✅<span>Więcej</span></button>
 </nav>
-<div id="toast" role="status"></div>
-<script src="places.js"></script>
+<!-- Biblioteka map lokalnie (w głównym folderze). Jeśli się nie wczyta, app.js pobierze ją z CDN. -->
+<script src="leaflet.js"></script>
 <script src="data.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="places.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
