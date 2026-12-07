@@ -1,5 +1,5 @@
-// Podnieś VERSION po każdej zmianie plików (np. napoli-v7), aby iPhone pobrał nową wersję.
-const VERSION='napoli-v7';
+// Podnieś VERSION po każdej zmianie plików (np. napoli-v8), aby iPhone pobrał nową wersję.
+const VERSION='napoli-v8';
 const TILE_CACHE='tiles-v4';
 const MAX_TILES=1500;
 const CORE=['./','./index.html','./style.css','./app.js','./data.js','./places.js','./leaflet.js','./leaflet.css','./manifest.json','./icons/icon-180.png','./icons/icon-512.png'];

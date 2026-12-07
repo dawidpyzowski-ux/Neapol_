@@ -43,6 +43,58 @@ function fmHTML(g){
 const store=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||def}catch(e){return def}};
 
 /* =========================================================
+   GEOKODOWANIE brakujących adresów (na telefonie, raz, zapis w pamięci)
+   ========================================================= */
+const GEO_KEY='geo-v1';
+const geoCache=store(GEO_KEY,{});
+GF.forEach(g=>{ if(g.lat==null && geoCache[g.id]){ g.lat=geoCache[g.id][0]; g.lng=geoCache[g.id][1]; g.geoAuto=true; } });
+let geoBusy=false, geoDone=0, geoFail=0;
+const geoMissing=()=>GF.filter(g=>g.lat==null && !(geoCache[g.id]===0));
+function cleanAddr(g){
+  let a=(g.a||'').replace(/\([^)]*\)/g,' ').replace(/\S+@\S+,?/g,' ').replace(/\b\d{1,2}°.*?E\b/g,' ').replace(/\s+/g,' ').trim();
+  if(!/Ital/.test(a)) a+=', Italia';
+  return a;
+}
+async function geocodeOne(q){
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  try{
+    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&accept-language=it&q='+enc(q),{headers:{'Accept':'application/json'}});
+    if(r.ok){ const j=await r.json(); if(j[0]) return [+j[0].lat,+j[0].lon]; }
+  }catch(e){}
+  await sleep(300);
+  try{
+    const r=await fetch('https://photon.komoot.io/api/?limit=1&lat=40.85&lon=14.26&q='+enc(q));
+    if(r.ok){ const j=await r.json(); const f=j.features&&j.features[0]; if(f) return [f.geometry.coordinates[1],f.geometry.coordinates[0]]; }
+  }catch(e){}
+  return null;
+}
+async function runGeocoder(){
+  if(geoBusy||!navigator.onLine) return; geoBusy=true;
+  const list=geoMissing();
+  for(const g of list){
+    let c=await geocodeOne(cleanAddr(g));
+    if(!c && g.q) c=await geocodeOne(g.q.replace(/\([^)]*\)/g,' '));
+    // odrzuć wyniki spoza Kampanii (ochrona przed błędnym trafieniem)
+    if(c && (c[0]<40.0||c[0]>41.5||c[1]<13.7||c[1]>15.8)) c=null;
+    if(c){ g.lat=c[0]; g.lng=c[1]; g.geoAuto=true; geoCache[g.id]=c; geoDone++; }
+    else { geoFail++; }
+    localStorage.setItem(GEO_KEY,JSON.stringify(geoCache));
+    updateGeoStatus();
+    if(page==='gf' && (geoDone%8===0)) refreshGfMap();
+    await new Promise(r=>setTimeout(r,1100)); // limit Nominatim: 1 zapytanie / s
+  }
+  geoBusy=false; updateGeoStatus(); if(page==='gf') refreshGfMap();
+}
+function updateGeoStatus(){
+  const el=document.getElementById('geostatus'); if(!el) return;
+  const left=GF.filter(g=>g.lat==null).length;
+  el.style.display=left||geoBusy?'block':'none';
+  el.innerHTML=geoBusy?`📍 Ustalanie lokalizacji z adresów… pozostało ${left} (jednorazowo, wynik zapisuje się w telefonie)`:(left?`📍 ${left} lokali bez lokalizacji – <a href="#" id="georetry">spróbuj ponownie</a>`:'');
+  const b=document.getElementById('georetry'); if(b) b.onclick=e=>{e.preventDefault(); runGeocoder();};
+}
+let refreshGfMap=()=>{};
+
+/* =========================================================
    MAPY – ładowanie biblioteki z zapasem (lokalnie → CDN)
    ========================================================= */
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error(src));document.head.appendChild(s);setTimeout(()=>rej(new Error('timeout '+src)),8000);});}
@@ -87,7 +139,8 @@ function makeMap(id,points,opts){
     const pts=[];
     points.forEach(p=>{ if(p.lat==null) return; pts.push([p.lat,p.lng]); L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${p.cls}">${p.label}</div>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]})}).addTo(m).bindPopup(p.popup); });
     if(opts.line&&pts.length>1) L.polyline(pts,{color:'#1F3864',weight:2,opacity:.5,dashArray:'4 6'}).addTo(m);
-    const fit=()=>{ try{ m.invalidateSize({pan:false}); if(pts.length>1) m.fitBounds(L.latLngBounds(pts).pad(0.15),{maxZoom:16,animate:false}); else if(pts.length) m.setView(pts[0],15); else m.setView([HOME.lat,HOME.lng],14);}catch(e){} };
+    const fp=opts.fitPts&&opts.fitPts.length>1?opts.fitPts:pts;
+    const fit=()=>{ try{ m.invalidateSize({pan:false}); if(fp.length>1) m.fitBounds(L.latLngBounds(fp).pad(0.15),{maxZoom:16,animate:false}); else if(fp.length) m.setView(fp[0],15); else m.setView([HOME.lat,HOME.lng],14);}catch(e){} };
     m._fit=fit; fit();
     requestAnimationFrame(()=>requestAnimationFrame(fit));
     setTimeout(fit,300); setTimeout(fit,1000);
@@ -202,7 +255,8 @@ function renderGF(){
    <div class="cats">${[['all','Wszystkie'],['100','100% GF'],['ded','Osobny piec'],['opt','Opcje GF'],['fmded','FMGF dedicated']].map(([k,n])=>`<button data-l="${k}" class="${gfLvl===k?'active':''}">${n}</button>`).join('')}</div>
    <div class="cats">${areas.map(a=>`<button data-a="${a}" class="${gfArea===a?'active':''}">📍 ${esc(AREA[a]||a)}</button>`).join('')}</div>
    <div class="cats">${sorts.map(([k,n])=>`<button data-s="${k}" class="${gfSort===k?'active':''}">${n}</button>`).join('')}</div>
-   <div class="cost">Pokazano: ${list.length} · na mapie tylko lokale ze współrzędnymi</div>
+   <div class="cost">Pokazano: ${list.length} · na mapie: ${list.filter(g=>g.lat!=null).length}</div>
+   <div class="info i-wx" id="geostatus" style="display:none"></div>
    ${mapHTML('gfmap',false)}
    ${list.length?'':'<div class="ac-row">Brak miejsc dla tego filtra.</div>'}
    ${list.map(g=>`<div class="gfcard ${st[g.id]?'done':''}">
@@ -213,7 +267,7 @@ function renderGF(){
      ${fmHTML(g)}
      <div class="meta">🕒 <b>Godziny:</b> ${esc(g.h)}${g.tel?`<br>📞 <b>Tel.:</b> <a href="tel:${g.tel.replace(/\s/g,'')}">${esc(g.tel)}</a>`:''}<br>🔎 <b>Źródła:</b> ${esc(g.src)}</div>
      ${g.warn?`<div class="warn">⚠️ ${esc(g.warn)}</div>`:''}
-     ${g.coordNote?`<div class="notes">📍 ${esc(g.coordNote)}</div>`:''}
+     ${g.lat==null?`<div class="notes">📍 Lokalizacja zostanie ustalona z adresu (wymaga internetu).</div>`:(g.geoAuto?`<div class="notes">📍 Pinezka ustalona automatycznie z adresu – może być przesunięta o kilkadziesiąt metrów.</div>`:'')}
      <div class="btns"><a class="btn g" target="_blank" href="${gPlace(g.q)}">📍 Google Maps</a>${g.fm&&g.fm.url?`<a class="btn alt" target="_blank" href="${g.fm.url}">FMGF ›</a>`:''}<a class="btn" target="_blank" href="${gRoute(g.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(g.q)}">Apple Maps</a></div>
     </div>`).join('')}
    <h2>⛔ Uwaga – NIE dla celiaka</h2>
@@ -225,9 +279,15 @@ function renderGF(){
   view.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{gfArea=b.dataset.a;render();});
   view.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{gfSort=b.dataset.s;render();});
   view.querySelectorAll('.gfcard input').forEach(c=>c.onchange=()=>{ if(c.checked) st[c.dataset.id]=1; else delete st[c.dataset.id]; localStorage.setItem('gfdone',JSON.stringify(st)); c.closest('.gfcard').classList.toggle('done',c.checked); });
-  const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(g=>({lat:g.lat,lng:g.lng,label:'🌾',cls:g.lvl==='100'?'gf':(g.lvl==='ded'?'gfded':'gfopt'),popup:`<b>${esc(g.n)}</b><br>${esc(LVL[g.lvl])}<br><a href="${gPlace(g.q)}" target="_blank">📍 Google Maps</a>`})));
-  makeMap('gfmap',pts,{interactive:true,line:false});
+  const mkPts=()=>[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.filter(g=>g.lat!=null).map(g=>{const f=g.fm||{};return {lat:g.lat,lng:g.lng,label:'🌾',cls:(g.lvl==='100'?'gf':(g.lvl==='ded'?'gfded':'gfopt'))+(g.geoAuto?' auto':''),
+    popup:`<b>${esc(g.n)}</b><br>${esc(LVL[g.lvl])}${f.stars!=null?`<br>⭐ ${f.stars.toFixed(1)} (${f.r})`:''}${f.hearts!=null?` · ❤️ ${f.hearts.toFixed(1)}`:''}${f.ded?' · ✅ dedicated':''}<br>${esc(g.a)}${g.geoAuto?'<br><i>lokalizacja ustalona z adresu (przybliżona)</i>':''}<br><a href="${gPlace(g.q)}" target="_blank">📍 Google Maps</a>${f.url?` · <a href="${f.url}" target="_blank">FMGF</a>`:''}`};}));
+  const CITY=['centrum','toledo','lungomare','vomero','chiaia','napoli'];
+  const fitFor=()=>gfArea==='all'?list.filter(g=>g.lat!=null&&CITY.includes(g.area)).map(g=>[g.lat,g.lng]).concat([[HOME.lat,HOME.lng]]):null;
+  makeMap('gfmap',mkPts(),{interactive:true,line:false,fitPts:fitFor()});
+  refreshGfMap=()=>{ if(page!=='gf'||!document.getElementById('gfmap')) return; destroyMaps(); const wrap=document.getElementById('gfmapwrap'); const fresh=document.createElement('div'); fresh.className='map'; fresh.id='gfmap'; wrap.replaceChild(fresh,document.getElementById('gfmap')); makeMap('gfmap',mkPts(),{interactive:true,line:false,fitPts:fitFor()}); const c=view.querySelector('.cost+.cost'); };
   bindRefresh();
+  updateGeoStatus();
+  if(geoMissing().length) runGeocoder();
 }
 
 /* ---------- JEDZENIE: kultowe miejsca + smaki ---------- */
@@ -295,7 +355,7 @@ function renderMore(){
    <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
    ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
    `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
-   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v7 · jeśli coś wygląda staro, zamknij i otwórz aplikację ponownie.</p>`;
+   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v8 · jeśli coś wygląda staro, zamknij i otwórz aplikację ponownie.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
 }
 
@@ -307,5 +367,7 @@ function render(){
 }
 document.querySelectorAll('.bottom button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();window.scrollTo(0,0);});
 render();
+setTimeout(()=>{ if(geoMissing().length) runGeocoder(); },4000);
+window.addEventListener('online',()=>runGeocoder());
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

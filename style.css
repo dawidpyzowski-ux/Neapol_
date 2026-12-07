@@ -92,3 +92,5 @@ ul.tips{margin:0;padding-left:18px}ul.tips li{font-size:13.5px;line-height:1.45;
 .fmhd a{float:right;font-weight:600;text-transform:none;color:var(--blue);text-decoration:none}
 .fmrow .tag{margin:2px 4px 2px 0;display:inline-block}
 .fmrow.quote{font-style:italic;color:#444}
+.pin.auto{border-style:dashed;opacity:.9}
+#geostatus a{color:var(--blue)}

@@ -1,4 +1,4 @@
-# Neapol 11–16.12.2026 – aplikacja na iPhone (PWA) – wersja 7
+# Neapol 11–16.12.2026 – aplikacja na iPhone (PWA) – wersja 8
 
 ## WAŻNE – aktualizacja repozytorium (naprawa mapy)
 1. W repozytorium na GitHubie **usuń stare pliki** (albo załóż nowe repozytorium) – zwłaszcza stary folder `vendor`.
@@ -7,7 +7,7 @@
    Plik `.nojekyll` jest ukryty – na Macu pokaż go skrótem Cmd+Shift+. (kropka). Jeśli go nie wgrasz, aplikacja i tak zadziała.
 3. **Commit changes**, odczekaj 1–2 min.
 4. Sprawdź w przeglądarce: `https://TWOJ-LOGIN.github.io/neapol/leaflet.js` – musi wyświetlić kod (nie błąd 404).
-5. Na iPhonie: zamknij aplikację i otwórz ponownie (czasem 2×). Na dole zakładki „Więcej” powinno być: „Wersja aplikacji: v7”.
+5. Na iPhonie: zamknij aplikację i otwórz ponownie (czasem 2×). Na dole zakładki „Więcej” powinno być: „Wersja aplikacji: v8”.
    Jeśli nadal stara wersja: Ustawienia → Safari → Zaawansowane → Dane witryn → usuń github.io, potem dodaj aplikację ponownie do ekranu początkowego.
 
 ## Co nowego w v7
@@ -24,3 +24,6 @@
 - Naprawiona mapa: podkład CARTO zaczął wymagać klucza API („API KEY REQUIRED”) – teraz OpenStreetMap + zapasowo Esri. Stary cache kafelków jest czyszczony automatycznie.
 - Bez glutenu: komplet 113 lokali z 4 list FMGF (+9 z innych źródeł = 122), przy każdym: średnia gwiazdek, liczba opinii, średnia serduszek, liczba ocen bezpieczeństwa, dedicated, menu GF, cena, kategoria, pozycje GF, cytat z opinii, miejsce na listach.
 - Sortowanie: bezpieczeństwo / liczba opinii / ocena.
+
+### Co nowego w v8
+- Wszystkie lokale bezglutenowe na mapie: 54 z ustalonymi współrzędnymi, pozostałe są lokalizowane automatycznie z adresu przy pierwszym uruchomieniu (ok. 1,5 min, raz; wynik zapisuje się w telefonie). Pinezki ustalone z adresu mają przerywaną obwódkę.
