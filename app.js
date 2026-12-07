@@ -1,6 +1,6 @@
 (function(){
 const view=document.getElementById('view'), tabs=document.getElementById('dayTabs');
-let page='plan', dayIdx=0, foodCat=localStorage.getItem('foodCat')||'all', foodMode=localStorage.getItem('foodMode')||'hits', gfLvl='all', gfArea='all';
+let gfSort='def', page='plan', dayIdx=0, foodCat=localStorage.getItem('foodCat')||'all', foodMode=localStorage.getItem('foodMode')||'hits', gfLvl='all', gfArea='all';
 const maps=[];
 const todayISO=new Date().toLocaleDateString('sv-SE');
 const ti=DAYS.findIndex(d=>d.date===todayISO);
@@ -16,16 +16,29 @@ const modeOf=it=>it.cat==='Transport'?'transit':'walking';
 const LVL={"100":"100% bez glutenu","ded":"Osobny piec / kuchnia GF","opt":"Opcje GF – z ostrożnością"};
 const AREA={all:"Wszędzie",centrum:"Centro Storico",toledo:"Toledo / Plebiscito",lungomare:"Lungomare",vomero:"Vomero",chiaia:"Chiaia / Posillipo",pompeje:"Pompeje",paestum:"Paestum",salerno:"Salerno",napoli:"Neapol – poza centrum",region:"Kampania (poza trasą)"};
 const LISTS={naples:"Naples",restaurants:"Restaurants",bakeries:"Bakeries",dedicated:"Dedicated facilities"};
+function stars(v,ch){ if(v==null) return '—'; const f=Math.floor(v), h=(v-f)>=0.5; return ch.repeat(f)+(h?'½':''); }
 function fmHTML(g){
   const f=g.fm; if(!f) return '';
-  const v=x=>x==null||x===0?'—':x;
-  return `<div class="fmbox"><div class="fmhd">Find Me Gluten Free</div>
-   <div class="fmgrid"><div><b>${v(f.r)}</b><span>⭐ opinie</span></div><div><b>${v(f.s)}</b><span>🛡 oceny bezp.</span></div><div><b>${f.ded?'TAK':'nie'}</b><span>dedicated GF</span></div><div><b>—</b><span>śr. ocen*</span></div></div>
-   ${f.items&&f.items.length?`<div class="fmrow"><b>Menu GF:</b> ${esc(f.items.join(', '))}</div>`:''}
+  const v=x=>x==null?'—':x;
+  const ranks=f.lists?Object.entries(f.lists).map(([l,r])=>typeof r==='number'?`${LISTS[l]||l} #${r}`:(LISTS[l]||l)).join(' · '):'';
+  return `<div class="fmbox"><div class="fmhd">Find Me Gluten Free ${f.url?`<a href="${f.url}" target="_blank">profil ›</a>`:''}</div>
+   <div class="fmgrid">
+    <div><b>${f.stars!=null?f.stars.toFixed(1):'—'}</b><span>⭐ średnia</span></div>
+    <div><b>${v(f.r)}</b><span>opinii</span></div>
+    <div><b>${f.hearts!=null?f.hearts.toFixed(1):'—'}</b><span>❤️ bezpiecz.</span></div>
+    <div><b>${f.s||'—'}</b><span>ocen bezp.</span></div>
+   </div>
+   <div class="fmrow"><span class="tag ${f.ded?'lvl-100':''}">${f.ded?'✅ Dedicated GF':'Nie dedicated'}</span>
+    ${f.menu?`<span class="tag">${f.menu==='GF Menu'?'📋 Menu GF':'Brak menu GF'}</span>`:''}
+    ${f.price?`<span class="tag">${esc(f.price)}</span>`:''}${f.cat?`<span class="tag">${esc(f.cat)}</span>`:''}</div>
+   ${f.hlabel?`<div class="fmrow">❤️ ${esc(f.hlabel)}</div>`:''}
+   ${f.items&&f.items.length?`<div class="fmrow"><b>Pozycje GF:</b> ${esc(f.items.join(', '))}</div>`:''}
    ${f.feat&&f.feat.length?`<div class="fmrow"><b>Zabezpieczenia:</b> ${esc(f.feat.join(', '))}</div>`:''}
-   ${f.lists&&f.lists.length?`<div class="fmrow"><b>Listy FMGF:</b> ${f.lists.map(l=>LISTS[l]||l).join(', ')}</div>`:''}
-   ${f.note?`<div class="fmrow">ℹ️ ${esc(f.note)}</div>`:''}
-   <div class="fmrow small">* średnie gwiazdek/serduszek nie są publicznie dostępne w listach FMGF</div></div>`;
+   ${f.snip?`<div class="fmrow quote">💬 „${esc(f.snip)}”</div>`:''}
+   ${ranks?`<div class="fmrow small">Listy FMGF: ${esc(ranks)}</div>`:''}
+   ${f.bakeryMention?`<div class="fmrow small">Na liście piekarni, bo „bakery” pada w komentarzach</div>`:''}
+   ${f.ded&&f.hearts==null?`<div class="fmrow small">Dla lokali dedicated FMGF nie pokazuje serduszek</div>`:''}
+   ${f.note?`<div class="fmrow small">ℹ️ ${esc(f.note)}</div>`:''}</div>`;
 }
 const store=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||def}catch(e){return def}};
 
@@ -42,9 +55,10 @@ const leafletReady=(async()=>{
   throw new Error('Leaflet niedostępny');
 })();
 
+// Podkłady bez klucza API (CARTO wymaga teraz klucza – usunięte)
 const TILES=[
-  {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',opt:{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}},
-  {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'© OpenStreetMap'}}
+  {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'© OpenStreetMap'}},
+  {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',opt:{maxZoom:19,attribution:'© Esri, OpenStreetMap'}}
 ];
 function destroyMaps(){ while(maps.length){const m=maps.pop(); try{m._ro&&m._ro.disconnect(); clearInterval(m._iv); m.remove();}catch(e){}} }
 function mapHTML(id,big){return `<div class="mapwrap ${big?'big':''}" id="${id}wrap"><div class="map" id="${id}"></div><div class="maperr">⏳ Ładowanie mapy…</div><button class="mapbtn" data-refresh>⟳ Odśwież</button></div>`;}
@@ -176,12 +190,19 @@ function renderGF(){
   view.className='';
   const st=store('gfdone',{});
   let list=GF.filter(g=>(gfLvl==='all'||(gfLvl==='fmded'?(g.fm&&g.fm.ded):g.lvl===gfLvl))&&(gfArea==='all'||g.area===gfArea));
+  const F=g=>g.fm||{};
+  if(gfSort==='rev') list=list.slice().sort((a,b)=>(F(b).r||0)-(F(a).r||0));
+  if(gfSort==='safe') list=list.slice().sort((a,b)=>((F(b).ded?6:F(b).hearts||0)-(F(a).ded?6:F(a).hearts||0))||((F(b).s||0)-(F(a).s||0)));
+  if(gfSort==='stars') list=list.slice().sort((a,b)=>(F(b).stars||0)-(F(a).stars||0)||((F(b).r||0)-(F(a).r||0)));
   const areas=['all',...['centrum','toledo','lungomare','vomero','chiaia','napoli','pompeje','paestum','salerno','region'].filter(a=>GF.some(g=>g.area===a))];
+  const sorts=[['def','Polecane'],['safe','❤️ Bezpieczeństwo'],['rev','Najwięcej opinii'],['stars','⭐ Ocena']];
   view.innerHTML=`<h1>🌾 Bez glutenu – dla żony</h1>
    <div class="cost">${GF.length} miejsc · ${GF.filter(g=>g.lvl==='100').length}× 100% GF · ${GF.filter(g=>g.lvl==='ded').length}× osobny piec / kuchnia · ${GF.filter(g=>g.fm).length} z danymi FMGF</div>
    <details class="box"><summary>Jak powstała lista i jak zamawiać</summary><div class="inner">${GF_INTRO.map(t=>`<p class="d" style="margin:0 0 8px">${esc(t)}</p>`).join('')}</div></details>
    <div class="cats">${[['all','Wszystkie'],['100','100% GF'],['ded','Osobny piec'],['opt','Opcje GF'],['fmded','FMGF dedicated']].map(([k,n])=>`<button data-l="${k}" class="${gfLvl===k?'active':''}">${n}</button>`).join('')}</div>
    <div class="cats">${areas.map(a=>`<button data-a="${a}" class="${gfArea===a?'active':''}">📍 ${esc(AREA[a]||a)}</button>`).join('')}</div>
+   <div class="cats">${sorts.map(([k,n])=>`<button data-s="${k}" class="${gfSort===k?'active':''}">${n}</button>`).join('')}</div>
+   <div class="cost">Pokazano: ${list.length} · na mapie tylko lokale ze współrzędnymi</div>
    ${mapHTML('gfmap',false)}
    ${list.length?'':'<div class="ac-row">Brak miejsc dla tego filtra.</div>'}
    ${list.map(g=>`<div class="gfcard ${st[g.id]?'done':''}">
@@ -193,7 +214,7 @@ function renderGF(){
      <div class="meta">🕒 <b>Godziny:</b> ${esc(g.h)}${g.tel?`<br>📞 <b>Tel.:</b> <a href="tel:${g.tel.replace(/\s/g,'')}">${esc(g.tel)}</a>`:''}<br>🔎 <b>Źródła:</b> ${esc(g.src)}</div>
      ${g.warn?`<div class="warn">⚠️ ${esc(g.warn)}</div>`:''}
      ${g.coordNote?`<div class="notes">📍 ${esc(g.coordNote)}</div>`:''}
-     <div class="btns"><a class="btn g" target="_blank" href="${gPlace(g.q)}">📍 Google Maps</a>${g.fm&&g.fm.url?`<a class="btn alt" target="_blank" href="${g.fm.url}">FMGF</a>`:''}<a class="btn" target="_blank" href="${gRoute(g.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(g.q)}">Apple Maps</a></div>
+     <div class="btns"><a class="btn g" target="_blank" href="${gPlace(g.q)}">📍 Google Maps</a>${g.fm&&g.fm.url?`<a class="btn alt" target="_blank" href="${g.fm.url}">FMGF ›</a>`:''}<a class="btn" target="_blank" href="${gRoute(g.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(g.q)}">Apple Maps</a></div>
     </div>`).join('')}
    <h2>⛔ Uwaga – NIE dla celiaka</h2>
    ${GF_AVOID.map(([n,t])=>`<div class="ac-row"><b>${esc(n)}</b><br><span class="d">${esc(t)}</span></div>`).join('')}
@@ -202,6 +223,7 @@ function renderGF(){
    <div class="btns"><a class="btn alt" target="_blank" href="${LINKS.aic}">AIC – Associazione Italiana Celiachia</a></div></div>`;
   view.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{gfLvl=b.dataset.l;render();});
   view.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{gfArea=b.dataset.a;render();});
+  view.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{gfSort=b.dataset.s;render();});
   view.querySelectorAll('.gfcard input').forEach(c=>c.onchange=()=>{ if(c.checked) st[c.dataset.id]=1; else delete st[c.dataset.id]; localStorage.setItem('gfdone',JSON.stringify(st)); c.closest('.gfcard').classList.toggle('done',c.checked); });
   const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(g=>({lat:g.lat,lng:g.lng,label:'🌾',cls:g.lvl==='100'?'gf':(g.lvl==='ded'?'gfded':'gfopt'),popup:`<b>${esc(g.n)}</b><br>${esc(LVL[g.lvl])}<br><a href="${gPlace(g.q)}" target="_blank">📍 Google Maps</a>`})));
   makeMap('gfmap',pts,{interactive:true,line:false});
@@ -273,7 +295,7 @@ function renderMore(){
    <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
    ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
    `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
-   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v6 · jeśli coś wygląda staro, zamknij i otwórz aplikację ponownie.</p>`;
+   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v7 · jeśli coś wygląda staro, zamknij i otwórz aplikację ponownie.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
 }
 

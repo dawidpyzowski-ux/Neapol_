@@ -89,3 +89,6 @@ ul.tips{margin:0;padding-left:18px}ul.tips li{font-size:13.5px;line-height:1.45;
 .fmgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:6px}
 .fmgrid div{background:#fff;border-radius:8px;padding:5px 2px}.fmgrid b{display:block;font-size:15px;color:#111}.fmgrid span{font-size:10px;color:var(--muted)}
 .fmrow{font-size:12.5px;color:#333;line-height:1.4;margin-top:3px}.fmrow.small{font-size:11px;color:#888}
+.fmhd a{float:right;font-weight:600;text-transform:none;color:var(--blue);text-decoration:none}
+.fmrow .tag{margin:2px 4px 2px 0;display:inline-block}
+.fmrow.quote{font-style:italic;color:#444}
