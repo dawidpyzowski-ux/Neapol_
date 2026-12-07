@@ -1,275 +1,34 @@
-(function(){
-const view=document.getElementById('view'), tabs=document.getElementById('dayTabs');
-let page='plan', dayIdx=0, foodCat=localStorage.getItem('foodCat')||'all', foodMode=localStorage.getItem('foodMode')||'hits', gfLvl='all', gfArea='all';
-const maps=[];
-const todayISO=new Date().toLocaleDateString('sv-SE');
-const ti=DAYS.findIndex(d=>d.date===todayISO);
-if(ti>=0) dayIdx=ti; else if(localStorage.getItem('dayIdx')) dayIdx=Math.min(+localStorage.getItem('dayIdx'),DAYS.length-1);
-
-const enc=encodeURIComponent;
-const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const fmt=v=>v==null?'':(v===0?'0 €':(Math.round(v*100)/100).toString().replace('.',',')+' €');
-const gPlace=q=>`https://www.google.com/maps/search/?api=1&query=${enc(q)}`;
-const gRoute=(q,mode)=>`https://www.google.com/maps/dir/?api=1&destination=${enc(q)}&travelmode=${mode}`;
-const aPlace=q=>`https://maps.apple.com/?q=${enc(q)}`;
-const modeOf=it=>it.cat==='Transport'?'transit':'walking';
-const LVL={"100":"100% bez glutenu","ded":"Osobny piec / kuchnia GF","opt":"Opcje GF – z ostrożnością"};
-const AREA={all:"Wszędzie",centrum:"Centro Storico",toledo:"Toledo / Plebiscito",lungomare:"Lungomare",vomero:"Vomero",chiaia:"Chiaia / Posillipo",pompeje:"Pompeje",paestum:"Paestum",salerno:"Salerno"};
-const store=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||def}catch(e){return def}};
-
-/* =========================================================
-   MAPY – ładowanie biblioteki z zapasem (lokalnie → CDN)
-   ========================================================= */
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error(src));document.head.appendChild(s);setTimeout(()=>rej(new Error('timeout '+src)),8000);});}
-function loadCss(href){const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l);}
-const leafletReady=(async()=>{
-  if(window.L&&window.L.map) return true;
-  const cdns=[['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'],
-              ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css']];
-  for(const [js,css] of cdns){ try{ loadCss(css); await loadScript(js); if(window.L&&window.L.map) return true; }catch(e){} }
-  throw new Error('Leaflet niedostępny');
-})();
-
-const TILES=[
-  {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',opt:{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}},
-  {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'© OpenStreetMap'}}
-];
-function destroyMaps(){ while(maps.length){const m=maps.pop(); try{m._ro&&m._ro.disconnect(); clearInterval(m._iv); m.remove();}catch(e){}} }
-function mapHTML(id,big){return `<div class="mapwrap ${big?'big':''}" id="${id}wrap"><div class="map" id="${id}"></div><div class="maperr">⏳ Ładowanie mapy…</div><button class="mapbtn" data-refresh>⟳ Odśwież</button></div>`;}
-function showErr(wrap,msg,small){const e=wrap&&wrap.querySelector('.maperr'); if(e){e.style.display='flex'; e.classList.toggle('small',!!small); e.innerHTML=msg;}}
-function hideErr(wrap){const e=wrap&&wrap.querySelector('.maperr'); if(e) e.style.display='none';}
-
-function makeMap(id,points,opts){
-  const el=document.getElementById(id); if(!el) return;
-  const wrap=el.parentElement;
-  showErr(wrap,'⏳ Ładowanie mapy…');
-  leafletReady.then(()=>{
-    if(!el.isConnected) return;   // użytkownik zmienił zakładkę
-    const L=window.L;
-    hideErr(wrap);
-    const m=L.map(el,{zoomControl:!!opts.interactive,attributionControl:true,tap:true});
-    let ti=0, layer=null, loaded=0, errors=0;
-    const setLayer=i=>{
-      if(layer) m.removeLayer(layer);
-      layer=L.tileLayer(TILES[i].url,Object.assign({keepBuffer:2},TILES[i].opt));
-      loaded=0; errors=0;
-      layer.on('tileload',()=>{loaded++; hideErr(wrap);});
-      layer.on('tileerror',()=>{errors++; if(errors>=4&&loaded===0){ if(ti<TILES.length-1){ti++;setLayer(ti);} else showErr(wrap,'Brak podkładu mapy (internet?) – pinezki działają, „⟳ Odśwież” ponawia.',true); }});
-      layer.addTo(m);
-    };
-    setLayer(0);
-    const pts=[];
-    points.forEach(p=>{ if(p.lat==null) return; pts.push([p.lat,p.lng]); L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${p.cls}">${p.label}</div>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]})}).addTo(m).bindPopup(p.popup); });
-    if(opts.line&&pts.length>1) L.polyline(pts,{color:'#1F3864',weight:2,opacity:.5,dashArray:'4 6'}).addTo(m);
-    const fit=()=>{ try{ m.invalidateSize({pan:false}); if(pts.length>1) m.fitBounds(L.latLngBounds(pts).pad(0.15),{maxZoom:16,animate:false}); else if(pts.length) m.setView(pts[0],15); else m.setView([HOME.lat,HOME.lng],14);}catch(e){} };
-    m._fit=fit; fit();
-    requestAnimationFrame(()=>requestAnimationFrame(fit));
-    setTimeout(fit,300); setTimeout(fit,1000);
-    if('ResizeObserver' in window){ const ro=new ResizeObserver(()=>{try{m.invalidateSize({pan:false});}catch(e){}}); ro.observe(el); m._ro=ro; }
-    // bezpiecznik: jeśli po 4 s nie ma żadnego kafelka – podpowiedź
-    setTimeout(()=>{ if(el.isConnected && loaded===0 && errors===0){ layer.redraw(); fit(); } },4000);
-    maps.push(m);
-  }).catch(()=>{
-    showErr(wrap,'Mapa niedostępna – nie udało się wczytać biblioteki map.<br>Sprawdź internet i naciśnij „⟳ Odśwież”.<br>Przyciski „📍 Miejsce” działają.');
-  });
-}
-function refreshMaps(){ maps.forEach(m=>{ m._fit&&m._fit(); m.eachLayer(l=>l.redraw&&l.redraw()); }); }
-function bindRefresh(){ view.querySelectorAll('[data-refresh]').forEach(b=>b.onclick=()=>{ if(!maps.length) render(); else refreshMaps(); }); }
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) setTimeout(refreshMaps,250); });
-window.addEventListener('pageshow',()=>setTimeout(refreshMaps,250));
-window.addEventListener('orientationchange',()=>setTimeout(()=>{sizeBig();refreshMaps();},400));
-window.addEventListener('resize',()=>sizeBig());
-
-function dayPoints(day){
-  const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b><br><a href="${gPlace(HOME.q)}" target="_blank">📍 Otwórz miejsce</a>`}];
-  day.items.forEach((it,k)=>pts.push({lat:it.lat,lng:it.lng,label:k+1,cls:'c-'+it.cat,popup:`<b>${k+1}. ${esc(it.title)}</b><br>${esc(it.from)}–${esc(it.to)}<br>${esc(it.place)}<br><a href="${gPlace(it.q||it.place)}" target="_blank">📍 Miejsce</a> · <a href="${gRoute(it.q||it.place,modeOf(it))}" target="_blank">🧭 Trasa</a>`}));
-  return pts;
-}
-
-/* ---------- Nawigacja ---------- */
-function renderTabs(){
-  const show=page==='plan'||page==='map';
-  tabs.style.display=show?'flex':'none';
-  tabs.innerHTML=DAYS.map((d,i)=>`<button class="${i===dayIdx?'active':''} ${d.date===todayISO?'today':''}" data-i="${i}"><b>${d.short}</b>${d.label.split(' ')[1]}</button>`).join('');
-  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{dayIdx=+b.dataset.i;localStorage.setItem('dayIdx',dayIdx);render();});
-  const a=tabs.querySelector('.active'); if(a&&show) a.scrollIntoView({inline:'center',block:'nearest'});
-}
-const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes();};
-const toMin=t=>{const m=/(\d\d):(\d\d)/.exec(t);return m?(+m[1])*60+(+m[2]):null;};
-
-/* ---------- PLAN ---------- */
-function guideHTML(d){
-  const g=d.guide; if(!g) return '';
-  const open=localStorage.getItem('guideOpen')==='1';
-  return `<details class="box guide" id="guideBox" ${open?'open':''}><summary>📖 Przewodnik dnia – co nas czeka</summary><div class="inner">
-   <div class="chips"><div class="chip">👣 <b>Kroki:</b> ${esc(g.steps)} <span style="color:#888">(szacunek)</span></div><div class="chip">🧥 <b>Ubiór:</b> ${esc(g.wear)}</div></div>
-   ${g.sections.map(([h,t])=>h.startsWith('🌾')?`<div class="gfsec"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`:`<h3>${esc(h)}</h3><p>${esc(t)}</p>`).join('')}
-  </div></details>`;
-}
-function renderPlan(){
-  const d=DAYS[dayIdx], total=d.items.reduce((s,i)=>s+(i.price||0),0), isToday=d.date===todayISO, nm=nowMin();
-  view.className='';
-  view.innerHTML=`<h1>${esc(d.label)} – ${esc(d.title)}</h1>
-   <div class="cost">Koszt dnia ok. ${fmt(total)} / os. · ${fmt(total*2)} za 2 os.</div>
-   ${guideHTML(d)}
-   <div class="info i-walk"><b>🚶 Wyjście z noclegu</b>${esc(d.walk)}</div>
-   <div class="info i-ac"><b>🎟 Artecard dziś</b>${esc(d.artecard)}</div>
-   <details class="box"><summary>📌 Pamiętaj i ☁ pogoda</summary><div class="inner">
-     <div class="info i-rem"><b>📌 Pamiętaj</b>${esc(d.remember)}</div>
-     <div class="info i-wx"><b>☁ Pogoda</b>${esc(d.weather)}</div></div></details>
-   ${mapHTML('minimap',false)}
-   ${d.items.map((it,k)=>{
-     const f=toMin(it.from),t=toMin(it.to);
-     const now=isToday&&f!=null&&t!=null&&nm>=f&&nm<(t<f?t+1440:t);
-     const q=it.q||it.place;
-     return `<div class="item ${now?'now':''}">
-      <div class="num c-${it.cat}">${k+1}</div>
-      <div class="body">
-       <div class="time">${esc(it.from)} – ${esc(it.to)} · ${esc(it.cat)}${now?' · 🔴 TERAZ':''}</div>
-       <div class="title">${esc(it.title)}</div>
-       <div class="place">📍 ${esc(it.place)}</div>
-       <div class="tags">
-        ${it.price!=null?`<span class="tag">💶 ${fmt(it.price)} / os.</span>`:''}
-        ${it.acText?`<span class="tag ac-${it.ac}">🎟 ${esc(it.acText)}</span>`:''}
-        ${it.res&&/^(TAK|NIE kupuj|Zalecana|Bilet)/.test(it.res)?`<span class="tag res">${esc(it.res)}</span>`:''}
-        ${it.rating?`<span class="tag">⭐ ${esc(it.rating)}</span>`:''}
-       </div>
-       ${it.how&&it.how!=='–'?`<div class="how">${esc(it.how)}</div>`:''}
-       ${it.notes?`<div class="notes">ℹ️ ${esc(it.notes)}</div>`:''}
-       ${it.gf?`<div class="gfline">🌾 Dla żony: ${esc(it.gf)} · <a href="${gPlace(it.gfq||it.gf)}" target="_blank">mapa ›</a></div>`:''}
-       ${it.desc?`<button class="more">▸ Dlaczego warto</button><div class="desc">${esc(it.desc)}</div>`:''}
-       <div class="btns">
-        <a class="btn" target="_blank" href="${gPlace(q)}">📍 Miejsce</a>
-        <a class="btn" target="_blank" href="${gRoute(q,modeOf(it))}">🧭 Trasa</a>
-        <a class="btn alt" target="_blank" href="${aPlace(q)}">Apple Maps</a>
-        ${it.link?`<a class="btn alt" target="_blank" href="${it.link}">🎟 Bilety / info</a>`:''}
-       </div></div></div>`;}).join('')}`;
-  view.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const it=b.closest('.item');it.classList.toggle('open');b.textContent=(it.classList.contains('open')?'▾':'▸')+' Dlaczego warto';});
-  const gb=document.getElementById('guideBox'); if(gb) gb.addEventListener('toggle',()=>localStorage.setItem('guideOpen',gb.open?'1':'0'));
-  makeMap('minimap',dayPoints(d),{interactive:false,line:true});
-  bindRefresh();
-  const n=view.querySelector('.item.now'); if(n) setTimeout(()=>n.scrollIntoView({block:'center'}),300);
-}
-function sizeBig(){ const w=document.getElementById('bigmapwrap'); if(w) w.style.top=document.getElementById('top').getBoundingClientRect().bottom+'px'; }
-function renderMap(){
-  view.className='mapmode';
-  view.innerHTML=mapHTML('bigmap',true);
-  sizeBig();
-  makeMap('bigmap',dayPoints(DAYS[dayIdx]),{interactive:true,line:true});
-  bindRefresh();
-}
-
-/* ---------- BEZ GLUTENU ---------- */
-function renderGF(){
-  view.className='';
-  const st=store('gfdone',{});
-  let list=GF.filter(g=>(gfLvl==='all'||g.lvl===gfLvl)&&(gfArea==='all'||g.area===gfArea));
-  const areas=['all',...new Set(GF.map(g=>g.area))];
-  view.innerHTML=`<h1>🌾 Bez glutenu – dla żony</h1>
-   <div class="cost">${GF.length} miejsc · ${GF.filter(g=>g.lvl==='100').length}× 100% GF · ${GF.filter(g=>g.lvl==='ded').length}× osobny piec / kuchnia</div>
-   <details class="box"><summary>Jak powstała lista i jak zamawiać</summary><div class="inner">${GF_INTRO.map(t=>`<p class="d" style="margin:0 0 8px">${esc(t)}</p>`).join('')}</div></details>
-   <div class="cats">${[['all','Wszystkie'],['100','100% GF'],['ded','Osobny piec'],['opt','Opcje GF']].map(([k,n])=>`<button data-l="${k}" class="${gfLvl===k?'active':''}">${n}</button>`).join('')}</div>
-   <div class="cats">${areas.map(a=>`<button data-a="${a}" class="${gfArea===a?'active':''}">📍 ${esc(AREA[a]||a)}</button>`).join('')}</div>
-   ${mapHTML('gfmap',false)}
-   ${list.length?'':'<div class="ac-row">Brak miejsc dla tego filtra.</div>'}
-   ${list.map(g=>`<div class="gfcard ${st[g.id]?'done':''}">
-     <div class="hd"><input type="checkbox" data-id="${g.id}" ${st[g.id]?'checked':''} aria-label="Byliśmy">
-      <div style="flex:1;min-width:0"><div class="title">${esc(g.n)}</div><div class="place">${esc(g.t)} · 📍 ${esc(g.a)}</div>
-      <div class="tags"><span class="tag lvl-${g.lvl}">${LVL[g.lvl]}</span>${g.when?`<span class="tag">🗓 ${esc(g.when)}</span>`:''}</div></div></div>
-     <div class="d">${esc(g.d)}</div>
-     <div class="meta">🕒 <b>Godziny:</b> ${esc(g.h)}${g.tel?`<br>📞 <b>Tel.:</b> <a href="tel:${g.tel.replace(/\s/g,'')}">${esc(g.tel)}</a>`:''}<br>🔎 <b>Źródła:</b> ${esc(g.src)}</div>
-     ${g.warn?`<div class="warn">⚠️ ${esc(g.warn)}</div>`:''}
-     <div class="btns"><a class="btn g" target="_blank" href="${gPlace(g.q)}">📍 Google Maps</a><a class="btn" target="_blank" href="${gRoute(g.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(g.q)}">Apple Maps</a></div>
-    </div>`).join('')}
-   <h2>⛔ Uwaga – NIE dla celiaka</h2>
-   ${GF_AVOID.map(([n,t])=>`<div class="ac-row"><b>${esc(n)}</b><br><span class="d">${esc(t)}</span></div>`).join('')}
-   <h2>💬 Praktyczne wskazówki</h2>
-   <div class="ac-row"><ul class="tips">${GF_TIPS.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
-   <div class="btns"><a class="btn alt" target="_blank" href="${LINKS.aic}">AIC – Associazione Italiana Celiachia</a></div></div>`;
-  view.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{gfLvl=b.dataset.l;render();});
-  view.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{gfArea=b.dataset.a;render();});
-  view.querySelectorAll('.gfcard input').forEach(c=>c.onchange=()=>{ if(c.checked) st[c.dataset.id]=1; else delete st[c.dataset.id]; localStorage.setItem('gfdone',JSON.stringify(st)); c.closest('.gfcard').classList.toggle('done',c.checked); });
-  const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(g=>({lat:g.lat,lng:g.lng,label:'🌾',cls:g.lvl==='100'?'gf':(g.lvl==='ded'?'gfded':'gfopt'),popup:`<b>${esc(g.n)}</b><br>${esc(LVL[g.lvl])}<br><a href="${gPlace(g.q)}" target="_blank">📍 Google Maps</a>`})));
-  makeMap('gfmap',pts,{interactive:true,line:false});
-  bindRefresh();
-}
-
-/* ---------- JEDZENIE: kultowe miejsca + smaki ---------- */
-function renderFood(){
-  view.className='';
-  view.innerHTML=`<div class="seg"><button data-m="hits" class="${foodMode==='hits'?'active':''}">🏆 Kultowe miejsca</button><button data-m="taste" class="${foodMode==='taste'?'active':''}">✅ Do spróbowania</button></div><div id="foodBody"></div>`;
-  view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{foodMode=b.dataset.m;localStorage.setItem('foodMode',foodMode);render();});
-  if(foodMode==='hits') renderHits(); else renderTaste();
-}
-function renderHits(){
-  const box=document.getElementById('foodBody'), st=store('hitsdone',{});
-  const cats=['Wszystkie',...new Set(HITS.map(h=>h.cat))];
-  const sel=localStorage.getItem('hitCat')||'Wszystkie';
-  const list=sel==='Wszystkie'?HITS:HITS.filter(h=>h.cat===sel);
-  const done=HITS.filter(h=>st[h.id]).length;
-  box.innerHTML=`<h1>🏆 Kultowe miejsca – dla Ciebie</h1>
-   <div class="cost">Odwiedzone: <b>${done}</b> z ${HITS.length} · zielony znacznik = żona też zje bezpiecznie</div>
-   <div class="info i-gf">Źródła: TasteAtlas („najbardziej ikoniczne” miejsca i liczba ocen), ranking 50 Top Pizza, Gambero Rosso, Tripadvisor, Napolike. Liczby ocen – orientacyjne, stan na 12.2026.</div>
-   <div class="cats">${cats.map(c=>`<button data-c="${esc(c)}" class="${sel===c?'active':''}">${esc(c)}</button>`).join('')}</div>
-   ${mapHTML('hitmap',false)}
-   ${list.map(h=>`<div class="gfcard ${st[h.id]?'done':''}">
-     <div class="hd"><input type="checkbox" data-id="${h.id}" ${st[h.id]?'checked':''} aria-label="Byłem">
-      <div style="flex:1;min-width:0"><div class="title">${esc(h.n)}</div><div class="place">${esc(h.cat)}${h.since?` · od ${esc(h.since)}`:''} · 📍 ${esc(h.a)}</div>
-      <div class="tags"><span class="tag">⭐ ${esc(h.score)}</span><span class="tag ${h.gfok?'gfok':'gfno'}">${h.gfok?'🌾 Żona też zje':'Tylko dla Ciebie'}</span></div></div></div>
-     <div class="d">${esc(h.why)}</div>
-     <div class="meta">🕒 <b>Godziny:</b> ${esc(h.h)}<br>💡 ${esc(h.tip)}</div>
-     <div class="btns"><a class="btn" target="_blank" href="${gPlace(h.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" href="${gRoute(h.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(h.q)}">Apple Maps</a></div>
-    </div>`).join('')}`;
-  box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{localStorage.setItem('hitCat',b.dataset.c);render();});
-  box.querySelectorAll('.gfcard input').forEach(c=>c.onchange=()=>{ if(c.checked) st[c.dataset.id]=1; else delete st[c.dataset.id]; localStorage.setItem('hitsdone',JSON.stringify(st)); c.closest('.gfcard').classList.toggle('done',c.checked); });
-  const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(h=>({lat:h.lat,lng:h.lng,label:'★',cls:h.gfok?'gf':'hit',popup:`<b>${esc(h.n)}</b><br>${esc(h.cat)}<br><a href="${gPlace(h.q)}" target="_blank">📍 Google Maps</a>`})));
-  makeMap('hitmap',pts,{interactive:true,line:false});
-  bindRefresh();
-}
-function renderTaste(){
-  const box=document.getElementById('foodBody'), st=store('food',{});
-  const all=FOOD.flatMap(c=>c.items), done=all.filter(i=>st[i.id]).length;
-  const cats=foodCat==='all'?FOOD:FOOD.filter(c=>c.id===foodCat);
-  box.innerHTML=`<h1>Lokalne smaki</h1>
-   <div class="cost">Spróbowane: <b>${done}</b> z ${all.length}</div>
-   <div class="progress"><div style="width:${Math.round(done/all.length*100)}%"></div></div>
-   <div class="info i-gf" style="margin-top:8px">🌾 Dla żony klasyki (pizza, sfogliatella, babà, fritto) tylko w wersji GF – patrz zakładka „Bez glutenu”.</div>
-   <div class="cats"><button data-c="all" class="${foodCat==='all'?'active':''}">Wszystko</button>${FOOD.map(c=>{const n=c.items.filter(i=>st[i.id]).length;return `<button data-c="${c.id}" class="${foodCat===c.id?'active':''}">${c.icon} ${esc(c.name)} ${n}/${c.items.length}</button>`;}).join('')}</div>
-   ${cats.map(c=>`<h2>${c.icon} ${esc(c.name)}</h2>`+c.items.map(i=>`
-    <label class="food ${st[i.id]?'done':''}"><input type="checkbox" data-id="${i.id}" ${st[i.id]?'checked':''}>
-     <div><div class="t">${esc(i.n)}</div><div class="d">${esc(i.d)}</div>
-      <div class="w">📍 Gdzie: ${esc(i.w)} · <a href="${gPlace(i.q)}" target="_blank">mapa ›</a></div>
-      ${st[i.id]?`<div class="when">Spróbowane ${esc(st[i.id])}</div>`:''}</div></label>`).join('')).join('')}`;
-  box.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{foodCat=b.dataset.c;localStorage.setItem('foodCat',foodCat);render();});
-  box.querySelectorAll('.food input').forEach(c=>c.onchange=()=>{
-    if(c.checked){const n=new Date();st[c.dataset.id]=n.toLocaleDateString('pl-PL',{day:'2-digit',month:'2-digit'})+' '+n.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'});}
-    else delete st[c.dataset.id];
-    localStorage.setItem('food',JSON.stringify(st)); const y=window.scrollY; render(); window.scrollTo(0,y);
-  });
-}
-
-/* ---------- WIĘCEJ ---------- */
-function renderMore(){
-  view.className='';
-  const st=store('todo',{});
-  view.innerHTML=`<h1>Do zrobienia przed wyjazdem</h1>`+TODO.map(t=>`
-   <label class="todo ${st[t.id]?'done':''}"><input type="checkbox" data-id="${t.id}" ${st[t.id]?'checked':''}>
-    <div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div><a href="${t.l}" target="_blank">Otwórz ›</a></div></label>`).join('')+
-   `<h1 style="margin-top:22px">🎟 Campania Artecard 3 giorni</h1>
-   <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
-   ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
-   `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
-   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v4 · jeśli coś wygląda staro, zamknij i otwórz aplikację ponownie.</p>`;
-  view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
-}
-
-function render(){
-  destroyMaps();
-  renderTabs();
-  ({plan:renderPlan,map:renderMap,gf:renderGF,food:renderFood,more:renderMore})[page]();
-  document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
-}
-document.querySelectorAll('.bottom button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();window.scrollTo(0,0);});
-render();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+(()=>{
+'use strict';
+const app=document.getElementById('app');
+const state={tab:'plan',day:TRIP_DAYS[0].id,gfQuery:'',gfTier:'all',gfCity:'all',gfList:'all',mapMode:'gf',map:null,miniMap:null};
+const CHECK_KEY='napoli-checkins-v1';
+let checks={};try{checks=JSON.parse(localStorage.getItem(CHECK_KEY)||'{}')}catch(_){checks={}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n===null||n===undefined||n===''?'—':n;
+const link=u=>!u?'':(/^https?:/.test(u)?u:'https://'+u);
+function toast(t){const x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),1700)}
+function toggle(id){checks[id]=!checks[id];localStorage.setItem(CHECK_KEY,JSON.stringify(checks));toast(checks[id]?'Zapisano: byliśmy ✓':'Usunięto oznaczenie');render()}
+function setTab(tab){state.tab=tab;document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));render();scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.bottom-nav button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
+function hero(title,sub){return `<section class="hero"><h1>${esc(title)}</h1><p>${esc(sub)}</p></section>`}
+function renderPlan(){const d=TRIP_DAYS.find(x=>x.id===state.day)||TRIP_DAYS[0];return hero('Plan dzień po dniu','Szczegółowy harmonogram, dojazdy, bilety i wskazówki z planu podróży.')+
+`<div class="tabs">${TRIP_DAYS.map(x=>`<button data-day="${x.id}" class="${x.id===d.id?'active':''}">${esc(x.short)}</button>`).join('')}</div>
+<section class="card"><h2>${esc(d.title)}</h2>${d.guide.map(g=>`<p class="guide"><b>${esc(g.label)}</b>${esc(g.text)}</p>`).join('')}</section>
+<section class="card timeline">${d.rows.map(r=>`<article class="item"><div class="time">${esc(r.start)}<br><span>${esc(r.end)}</span></div><div><span class="badge">${esc(r.category)}</span><h3>${esc(r.activity)}</h3><p><b>${esc(r.place)}</b></p>${r.transport?`<p>${esc(r.transport)}</p>`:''}${r.notes?`<p>ℹ️ ${esc(r.notes)}</p>`:''}<div class="actions">${r.link?`<a class="btn" target="_blank" rel="noopener" href="${esc(link(r.link))}">Link</a>`:''}${r.place?`<a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.place)}">Mapa</a>`:''}</div></div></article>`).join('')}</section>`}
+function gfFiltered(){const q=state.gfQuery.toLowerCase().trim();return GF.filter(v=>(!q||[v.name,v.address,v.city,v.category,...v.gfMenuItems].join(' ').toLowerCase().includes(q))&&(state.gfTier==='all'||(state.gfTier==='dedicated'?v.dedicated:v.tier===state.gfTier))&&(state.gfCity==='all'||v.city===state.gfCity)&&(state.gfList==='all'||v.listMembership.includes(state.gfList)))}
+function filters(){const cities=[...new Set(GF.map(x=>x.city))].sort((a,b)=>a.localeCompare(b,'pl'));return `<div class="filters"><input id="gfQuery" class="wide" value="${esc(state.gfQuery)}" placeholder="Szukaj lokalu, miasta lub dania…"><select id="gfTier"><option value="all">Wszystkie poziomy</option><option value="dedicated" ${state.gfTier==='dedicated'?'selected':''}>100% dedicated GF</option><option value="high" ${state.gfTier==='high'?'selected':''}>Wyższe zaufanie</option><option value="medium" ${state.gfTier==='medium'?'selected':''}>Z ostrożnością</option><option value="unknown" ${state.gfTier==='unknown'?'selected':''}>Do weryfikacji</option></select><select id="gfCity"><option value="all">Wszystkie miasta</option>${cities.map(c=>`<option ${state.gfCity===c?'selected':''}>${esc(c)}</option>`).join('')}</select><select id="gfList"><option value="all">Wszystkie listy FMGF + v4</option><option value="naples" ${state.gfList==='naples'?'selected':''}>Naples – główna</option><option value="restaurants" ${state.gfList==='restaurants'?'selected':''}>Restaurants</option><option value="bakeries" ${state.gfList==='bakeries'?'selected':''}>Bakeries</option><option value="dedicated-facilities" ${state.gfList==='dedicated-facilities'?'selected':''}>Dedicated facilities</option><option value="existing-v4" ${state.gfList==='existing-v4'?'selected':''}>Zachowane z v4</option></select><button class="btn" id="resetFilters">Wyczyść filtry</button></div>`}
+function venueCard(v){const checked=!!checks[v.id];const avgNote='FMGF nie publikuje średniej liczbowej w publicznej warstwie tekstowej strony; dlatego pole pozostaje puste zamiast wartości szacowanej.';return `<article class="card venue ${checked?'checked':''}"><h3>${esc(v.name)}</h3><p class="address">${esc(v.address)} · ${esc(v.category)} ${esc(v.price)}</p><div>${v.dedicated?'<span class="badge dedicated">100% dedicated GF</span>':`<span class="badge ${esc(v.tier)}">${v.tier==='high'?'wyższe zaufanie':v.tier==='medium'?'z ostrożnością':'do weryfikacji'}</span>`}${v.listMembership.map(x=>`<span class="badge">${esc(x)}</span>`).join('')}</div><div class="summary-row"><div class="metric"><b>${fmt(v.fmgfRatings)}</b><span>⭐ opinie FMGF</span></div><div class="metric"><b>${fmt(v.fmgfSafetyRatings)}</b><span>♥ safety ratings</span></div><div class="metric" title="${avgNote}"><b>${fmt(v.fmgfTasteAvg)}</b><span>śr. ⭐</span></div><div class="metric" title="${avgNote}"><b>${fmt(v.fmgfSafetyAvg)}</b><span>śr. ♥</span></div></div>${v.gfMenuItems.length?`<p><b>GF:</b> ${esc(v.gfMenuItems.join(', '))}</p>`:''}${v.featuredReview?`<p class="review">„${esc(v.featuredReview)}”</p>`:''}${v.note?`<p class="warning">⚠ ${esc(v.note)}</p>`:''}<details><summary>Pełne dane lokalu</summary>${v.safetyFeatures.length?`<p><b>Zgłoszone zabezpieczenia:</b> ${esc(v.safetyFeatures.join(', '))}</p>`:''}<p><b>Dedicated GF:</b> ${v.dedicated?'tak':'nie / niepotwierdzone'}</p><p><b>Telefon:</b> ${esc(v.phone||'—')}<br><b>Współrzędne pinezki:</b> przybliżone; link Google oparty na nazwie i pełnym adresie.</p>${v.website?`<a class="btn" href="${esc(v.website)}" target="_blank" rel="noopener">Strona lokalu</a>`:''}</details><div class="actions"><a class="btn primary" target="_blank" rel="noopener" href="${esc(v.googleMaps)}">Google Maps</a>${v.fmgfUrl?`<a class="btn" target="_blank" rel="noopener" href="${esc(v.fmgfUrl)}">Find Me Gluten Free</a>`:''}<button class="btn check" data-check="${esc(v.id)}">${checked?'✓ Byliśmy':'Byliśmy?'}</button></div></article>`}
+function renderGF(){const arr=gfFiltered();return hero('Bez glutenu',`${GF.length} zachowanych i dodanych lokali · ${GF.filter(x=>x.dedicated).length} zgłoszonych jako dedicated GF.`)+`<div class="warning"><b>Ważne dla celiaka:</b> dane FMGF są społecznościowe i dynamiczne. Przed zamówieniem powiedz „Sono celiaca/celiaco” i potwierdź aktualne zasady. Liczby ⭐ to liczba opinii, a ♥ to liczba ocen bezpieczeństwa widoczna w listach. Średnie liczbowe nie były udostępnione w publicznej warstwie tekstowej FMGF, dlatego pokazuję „—”, a nie zgaduję.</div>${filters()}<div id="gfMiniMap" class="map"></div><p class="small">Pinezki służą do orientacji i mogą być przybliżone. Każdy przycisk Google Maps wyszukuje konkretny lokal po pełnej nazwie i adresie.</p><div class="venue-list">${arr.length?arr.map(venueCard).join(''):'<div class="empty">Brak wyników dla wybranych filtrów.</div>'}</div>`}
+function renderFood(){return hero('Kultowe jedzenie','20 słynnych adresów – klasyka, tradycja i współczesne hity. Oznaczenia GF nie zastępują rozmowy z obsługą.')+`<div class="cult-grid">${CULT.map((x,i)=>{const id='cult-'+i;return `<article class="card ${checks[id]?'venue checked':'venue'}"><h3>${esc(x.name)}</h3><p>${esc(x.why)}</p><p><b>🌾 ${esc(x.gf)}</b></p><div class="actions"><a class="btn primary" href="${esc(x.googleMaps)}" target="_blank" rel="noopener">Google Maps</a><button class="btn check" data-check="${id}">${checks[id]?'✓ Byliśmy':'Byliśmy?'}</button></div></article>`}).join('')}</div>`}
+function renderMap(){return hero('Mapa','Filtruj miejsca bezglutenowe albo pokaż kluczowe punkty planu.')+`<div class="map-controls"><button data-mapmode="gf">🌾 Bez glutenu</button><button data-mapmode="dedicated">✅ Dedicated GF</button><button data-mapmode="naples">📍 Tylko Neapol</button><button id="refreshMap">↻ Odśwież</button></div><div id="mainMap" class="map"></div><div class="map-list">${(state.mapMode==='dedicated'?GF.filter(x=>x.dedicated):state.mapMode==='naples'?GF.filter(x=>x.city==='Napoli'):GF).slice(0,12).map(v=>`<a class="card btn" style="display:flex;margin-bottom:7px" href="${esc(v.googleMaps)}" target="_blank" rel="noopener">${esc(v.name)} · ${esc(v.city)}</a>`).join('')}</div>`}
+function renderMore(){return hero('Więcej','Informacje o aplikacji, źródłach i zapisanych danych.')+`<section class="card"><h2>O aplikacji</h2><p><b>Wersja aplikacji: v5</b></p><p>Aktualizacja zakładki „Bez glutenu” zachowuje plan podróży, mapy, filtry i lokalne oznaczenia „Byliśmy”. Dane check-in są zapisywane wyłącznie w pamięci przeglądarki.</p><button class="btn" id="clearChecks">Wyczyść wszystkie check-iny</button></section><section class="card source-list"><h2>Źródła GF</h2><p><a href="https://www.findmeglutenfree.com/it/naples" target="_blank" rel="noopener">Naples</a><br><a href="https://www.findmeglutenfree.com/it/naples/restaurants" target="_blank" rel="noopener">Restaurants</a><br><a href="https://www.findmeglutenfree.com/it/naples/bakeries" target="_blank" rel="noopener">Bakeries</a><br><a href="https://www.findmeglutenfree.com/it/naples/dedicated-facilities" target="_blank" rel="noopener">Dedicated facilities</a></p><p class="small">Stan danych: 7.12.2026. FMGF aktualizuje liczniki i wpisy na bieżąco. „Dedicated” oznacza zgłoszenie społeczności FMGF, nie certyfikat ani gwarancję medyczną.</p></section>`}
+function render(){if(state.map){state.map.remove();state.map=null}if(state.miniMap){state.miniMap.remove();state.miniMap=null}app.innerHTML=state.tab==='plan'?renderPlan():state.tab==='map'?renderMap():state.tab==='food'?renderFood():state.tab==='gf'?renderGF():renderMore();bind();setTimeout(initVisibleMap,40)}
+function bind(){document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{state.day=b.dataset.day;render()});document.querySelectorAll('[data-check]').forEach(b=>b.onclick=()=>toggle(b.dataset.check));const q=document.getElementById('gfQuery');if(q){q.onchange=e=>{state.gfQuery=e.target.value;render()};q.onkeydown=e=>{if(e.key==='Enter'){state.gfQuery=e.target.value;render()}}};['gfTier','gfCity','gfList'].forEach(id=>{const el=document.getElementById(id);if(el)el.onchange=e=>{state[id]=e.target.value;render()}});const reset=document.getElementById('resetFilters');if(reset)reset.onclick=()=>{state.gfQuery='';state.gfTier=state.gfCity=state.gfList='all';render()};document.querySelectorAll('[data-mapmode]').forEach(b=>b.onclick=()=>{state.mapMode=b.dataset.mapmode;render()});const ref=document.getElementById('refreshMap');if(ref)ref.onclick=()=>render();const clear=document.getElementById('clearChecks');if(clear)clear.onclick=()=>{checks={};localStorage.removeItem(CHECK_KEY);toast('Check-iny wyczyszczone');render()}}
+function mapFallback(el){el.innerHTML='<div class="map-fallback"><div><b>Mapa nie mogła załadować biblioteki.</b><br>Lista lokali i wszystkie przyciski Google Maps nadal działają.</div></div>'}
+function buildMap(el,venues,mini=false){if(!window.L){mapFallback(el);return null}const m=L.map(el,{zoomControl:!mini,attributionControl:true}).setView([40.8518,14.2681],mini?11:10);const primary=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m);let tileErrors=0;primary.on('tileerror',()=>{tileErrors++;if(tileErrors===3)toast('Kafelki mapy słabo się ładują; pinezki i linki nadal działają.')});const bounds=[];venues.forEach(v=>{const c=v.dedicated?'#0e6048':v.tier==='high'?'#1778a8':v.tier==='medium'?'#d89400':'#9a4b4b';L.circleMarker([v.lat,v.lon],{radius:v.dedicated?8:6,color:'#fff',weight:2,fillColor:c,fillOpacity:.92}).addTo(m).bindPopup(`<b>${esc(v.name)}</b><br>${esc(v.address)}<br><a href="${esc(v.googleMaps)}" target="_blank" rel="noopener">Google Maps</a>`);bounds.push([v.lat,v.lon])});if(bounds.length>1)m.fitBounds(bounds,{padding:[24,24],maxZoom:mini?12:14});setTimeout(()=>m.invalidateSize(),150);return m}
+function initVisibleMap(){if(state.tab==='gf'){const el=document.getElementById('gfMiniMap');if(el)state.miniMap=buildMap(el,gfFiltered(),true)}else if(state.tab==='map'){const el=document.getElementById('mainMap');const arr=state.mapMode==='dedicated'?GF.filter(x=>x.dedicated):state.mapMode==='naples'?GF.filter(x=>x.city==='Napoli'):GF;if(el)state.map=buildMap(el,arr,false)}}
+window.addEventListener('online',()=>toast('Połączenie wróciło'));window.addEventListener('offline',()=>toast('Tryb offline – dane aplikacji są dostępne'));document.addEventListener('visibilitychange',()=>{if(!document.hidden){setTimeout(()=>{state.map?.invalidateSize();state.miniMap?.invalidateSize()},100)}});
+let deferredPrompt=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=document.getElementById('installBtn');b.hidden=false;b.onclick=async()=>{deferredPrompt.prompt();await deferredPrompt.userChoice;b.hidden=true}});
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));render();
 })();

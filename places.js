@@ -1,163 +1,1821 @@
-// Bez glutenu + kultowe miejsca. Weryfikacja źródeł: 07.12.2026.
-// lvl: "100" = lokal w 100% bez glutenu; "ded" = osobny piec / kuchnia / laboratorium GF; "opt" = opcje GF – z ostrożnością
-// area: centrum | toledo | lungomare | vomero | chiaia | pompeje | paestum | salerno
-
-const GF_INTRO = [
- "Źródła: Find Me Gluten Free (oceny bezpieczeństwa od celiaków), GlutenZero.it (recenzje „glutenscienza”), Celiaquita, Napolike, Gambero Rosso, Campania Senza Glutine, mangiaresenzaglutine.it, wątek celiaczki z Neapolu na r/napoli (Reddit), TripAdvisor, oficjalne strony lokali. Stan na 07.12.2026.",
- "Grupy na Facebooku są zamknięte – nie da się ich przeszukać automatycznie. Opinie lokalnej społeczności celiaków reprezentuje tu m.in. wątek na Reddicie (r/napoli) i serwisy prowadzone przez celiaków (GlutenZero, Campania Senza Glutine).",
- "Zawsze mówcie: „Sono celiaca” (jestem celiaczką). Naklejka „AIC – Alimentazione Fuori Casa” oznacza lokal przeszkolony przez Włoskie Stowarzyszenie Celiakii – ale status AIC trzeba co roku odnawiać, więc pytajcie też o osobny piec i frytownicę."
-];
-
-const GF = [
- // ===== 100% bez glutenu =====
- {id:"zzg",lvl:"100",area:"toledo",n:"Zero Zero Grano",t:"Restauracja",a:"Via Carlo de Cesare 40 (przy Quartieri Spagnoli / Piazza Plebiscito)",q:"Zero Zero Grano, Via Carlo de Cesare 40, Napoli",lat:40.837536,lng:14.246931,
-  d:"Najczęściej polecana restauracja dla celiaków w Neapolu: od 2016 r. cała kuchnia bez glutenu i laktozy – do lokalu nie wchodzi mąka pszenna, żytnia ani jęczmienna. Domowy chleb, makaron, desery; kuchnia neapolitańska: parmigiana, fritto (arancini, crocchè), makarony z owocami morza. Mała sala – rezerwacja konieczna.",
-  h:"Pn zamknięte; Wt–Sb ok. 12:30/13:00–15:00/16:00 i 19:30/20:00–22:30/23:00; Nd obiad i krótka kolacja (godziny różnią się w źródłach – zadzwoń)",tel:"081 060 6698",when:"Sb kolacja",src:"Find Me Gluten Free (dedykowany GF); Nutrixe (weryfikacja 07.2026); Celiaquita (07.2026); Napolike"},
- {id:"leo",lvl:"100",area:"centrum",n:"Leopoldo Cafebar – Senza Glutine",t:"Cukiernia / bar / rosticceria",a:"Piazza Cavour 78/79 (róg Via Costantinopoli) – 2 min od MANN",q:"Leopoldo Cafebar Senza Glutine, Piazza Cavour 78, Napoli",lat:40.853207,lng:14.251673,
-  d:"Kultowe miejsce dla celiaków – nr 1 wśród bezglutenowych cukierni Neapolu na Find Me Gluten Free (142 oceny bezpieczeństwa). Cały lokal bez glutenu, osobne laboratorium na piętrze. Sfogliatella riccia i frolla, babà, pastiera, zeppole, graffa, a do tego pizzette, crocchè, panini, taralli, chleb. Idealne na śniadanie, lunch po MANN i prowiant na wycieczki.",
-  h:"Pn–Czw 6:30–21:30, Pt–Nd 6:30–22:30 (wg strony Leopoldo)",tel:"081 010 8582",when:"Sb śniadanie, Pn lunch, prowiant na Nd i Wt",src:"Find Me Gluten Free (nr 1 bakery); mangiaresenzaglutine.it; Reddit r/napoli („Leopoldo wygrywa na każdym polu”); leopoldoinfante.it",
-  warn:"Obsługa i tempo bywają oceniane różnie – jakość produktów chwalona."},
- {id:"infante",lvl:"100",area:"vomero",n:"Casa Infante Zero Glutine",t:"Cukiernia / piekarnia / lody",a:"Largo Antignano 20, Vomero",q:"Casa Infante Zero Glutine, Largo Antignano 20, Napoli",lat:40.847622,lng:14.228005,
-  d:"Bezglutenowy punkt historycznej cukierni Casa Infante – dedykowane laboratorium: słodkie i słone wypieki, mała pizza, ciasta, a także lody bez glutenu.",
-  h:"Sprawdź w Google Maps",tel:"081 1953 4637",when:"Sb – przed Sant'Elmo (ok. 15 min pieszo od Piazza Fuga)",src:"Find Me Gluten Free (dedykowany GF); Salghero Traveler"},
- {id:"siani",lvl:"100",area:"vomero",n:"Siani Senza Glutine",t:"Cukiernia / piekarnia",a:"Via Domenico Fontana 47/A, Vomero-Arenella",q:"Siani Senza Glutine, Via Domenico Fontana 47, Napoli",lat:40.856007,lng:14.229348,
-  d:"Cukiernia i piekarnia nastawiona na produkty bez glutenu – słodkości i pieczywo.",
-  h:"Wt–Sb 7:30–14:00 i 16:30–19:00; Nd 7:30–14:00; Pn zamknięte (wg Bing)",tel:"081 558 5332",when:"Poza trasą – tylko jeśli będziecie na Vomero",src:"Salghero Traveler; sianisenzaglutine.it",
-  warn:"Status „100% GF” wg przewodników – potwierdź na miejscu. Daleko od centrum."},
- {id:"arienzo",lvl:"100",area:"salerno",n:"Arienzo Senza Glutine (Salerno)",t:"Cukiernia / piekarnia / rosticceria",a:"Via Andrea Guglielmini 7, Salerno (boczna uliczka – NIE duża cukiernia Arienzo na głównej ulicy)",q:"Arienzo Senza Glutine, Via Andrea Guglielmini 7, Salerno",lat:40.679443,lng:14.775834,
-  d:"Cała cukiernia bez glutenu założona przez ojca i córkę-celiaczkę. Celiacy piszą o „najlepszych pączkach GF w życiu”, świetnych słonych wypiekach (np. ze szpinakiem i ricottą) i bardzo niskich cenach. Także pieczywo i makaron GF na wynos.",
-  h:"Wt–Sb 8:30–13:30 i 17:00–20:00; Nd 8:00–13:30; ŚRODA zamknięte",tel:"089 797729",when:"Wt w Salerno – od 17:00",src:"Find Me Gluten Free (dedykowany GF, recenzje celiaków 2026); arienzosenzaglutine.it"},
- {id:"gaiangos",lvl:"100",area:"vomero",n:"Gaiangos Senza Glutine",t:"Cukiernia / piekarnia",a:"Via Risorgimento 70, Arenella",q:"Gaiangos Senza Glutine, Via Risorgimento 70, Napoli",lat:40.8590,lng:14.2290,
-  d:"Cukiernia i piekarnia z nazwą „Senza Glutine” – torty, ciasta, wypieki.",
-  h:"Sprawdź w Google Maps",tel:"081 241 2191",when:"Poza trasą",src:"Salghero Traveler",
-  warn:"Mało niezależnych opinii, daleko od centrum. Współrzędne przybliżone."},
-
- // ===== Osobny piec / kuchnia GF =====
- {id:"antonio",lvl:"ded",area:"centrum",n:"Pizzeria Antonio Sorbillo",t:"Pizzeria (od 1935)",a:"Via dei Tribunali 38 (3 min od noclegu)",q:"Pizzeria Antonio Sorbillo, Via dei Tribunali 38, Napoli",lat:40.8506,lng:14.2551,
-  d:"Każda pizza z menu może być bez glutenu (i bez laktozy). Celiacy na Find Me Gluten Free zgłaszają osobny piec GF i przeszkoloną obsługę. Prawdziwa pizza neapolitańska w sercu Via dei Tribunali.",
-  h:"Codziennie od ok. 11:30",tel:"081 033 1009",when:"Pt wieczór, Sb obiad, Nd kolacja, Śr lunch",src:"Find Me Gluten Free (18 ocen bezpieczeństwa, 6× osobny piec GF)",
-  warn:"Na tej ulicy jest kilka różnych „Sorbillo”. Celiacy ostrzegają – dla żony Antonio Sorbillo pod nr 38."},
- {id:"vitagliano",lvl:"ded",area:"lungomare",n:"10 Diego Vitagliano – Santa Lucia",t:"Pizzeria (top światowy)",a:"Via Santa Lucia 78 (5 min od Castel dell'Ovo)",q:"10 Diego Vitagliano Pizzeria Santa Lucia, Via Santa Lucia 78, Napoli",lat:40.832314,lng:14.248774,
-  d:"Jeden z najlepszych pizzaiolo świata (1. miejsce 50 Top Pizza World 2023) z oszklonym boxem z osobnym piecem i miejscem pracy tylko dla GF – pełne menu bez glutenu w każdym lokalu. Celiacy zgłaszają osobną frytownicę (10×), osobny piec (8×) i osobną kuchnię. Idealne miejsce, żebyście oboje zjedli topową pizzę.",
-  h:"Codziennie 12:00–15:15 i 19:00–24:00; bez rezerwacji (kolejka)",tel:"081 1822 0660",when:"Pn kolacja",src:"diegovitagliano.it; Gambero Rosso (pizze senza glutine); Find Me Gluten Free (18 ocen bezpieczeństwa)",
-  warn:"Jedna celiaczka (FMGF, 2026) usłyszała od obsługi, że mąka GF „nie jest dla celiaków” – inni chwalą. Powiedzcie wyraźnie „celiaca” i poproście o pizzę z boxu GF."},
- {id:"veraci",lvl:"ded",area:"toledo",n:"Pizzaioli Veraci Toledo",t:"Pizzeria",a:"Vico Tre Re a Toledo 1 (róg Via Toledo)",q:"Pizzaioli Veraci, Vico Tre Re a Toledo 1, Napoli",lat:40.84037,lng:14.248488,
-  d:"Pizzeria deklaruje osobny piec i osobny blat dla GF. Lokalna celiaczka na Reddicie: „pracują BARDZO dobrze i są super poważni”, zawsze mają piwo GF. W menu GF: pizza, pizza fritta, calzone, fritti, makarony.",
-  h:"Codziennie 12:00–16:00 i 18:00–23:30",tel:"081 020 9641",when:"Sb wieczór (blisko muralu Maradony) lub Pn wieczór",src:"pizzaioliveraci.it; Reddit r/napoli; Find Me Gluten Free; GlutenZero"},
- {id:"mascagni",lvl:"ded",area:"vomero",n:"Ristopizzeria Mascagni (Vomero)",t:"Pizzeria i trattoria (od 1970)",a:"Via Pietro Mascagni 42, Vomero",q:"Ristopizzeria Mascagni, Via Pietro Mascagni 42, Napoli",lat:40.844833,lng:14.220937,
-  d:"Lokalna celiaczka na Reddicie nazywa ją „absolutnym GOAT-em” (AIC). Osobny piec opalany drewnem tylko dla GF, czynny w każdej porze; ciasto bez glutenu, laktozy i pszenicy deglutenowanej. Cała karta także GF: fritti (crocchè, arancini, frittatine), makarony, pastiera, piwa GF.",
-  h:"12:00–15:30 i 19:30–23:00 (Pt–Sb do 24:00); ŚRODA zamknięte",tel:"081 560 2900",when:"Sb – kolacja na Vomero zamiast powrotu do centrum (opcja)",src:"pizzeriamascagni.it; Reddit r/napoli; Campania Senza Glutine; GlutenZero"},
- {id:"mamaeat",lvl:"ded",area:"chiaia",n:"Mama Eat",t:"Restauracja / pizzeria",a:"Via Alessandro Manzoni 6/A (Posillipo/Vomero)",q:"Mama Eat Napoli, Via Alessandro Manzoni 6, Napoli",lat:40.836693,lng:14.213188,
-  d:"„Dwie kuchnie, dwa piece, dwóch szefów kuchni” – całe menu (od przystawek po desery i piwo) w wersji bez glutenu i laktozy. GlutenZero: „pod względem glutenscienza Mama Eat jest nie do pobicia”. Słynne crocchè maxi, rotoloni, domowy chleb.",
-  h:"Codziennie 11:00–24:00",tel:"081 714 8696",when:"Poza trasą (taksówka) – gdy chcecie zjeść wszystko bez stresu",src:"Tripadvisor (4,6, nr 1 GF w Neapolu); GlutenZero; Angoli Senza Glutine; Napolike",
-  warn:"Drogo i daleko od metra."},
- {id:"cascella",lvl:"ded",area:"chiaia",n:"Pizza 3.0 Ciro Cascella",t:"Pizzeria (Michelin Guide)",a:"Via San Pasquale 68 (Chiaia, wejście GF od Via Carducci)",q:"Pizza 3.0 Ciro Cascella, Via San Pasquale 68, Napoli",lat:40.83591,lng:14.236302,
-  d:"Wyróżniana w przewodniku Michelin pizzeria z osobną przestrzenią GF, osobnym piecem i urządzeniami. Fritti GF (arancino, crocchè, frittatine – produkty mrożone) i pizze GF z dopłatą ok. 2 €.",
-  h:"Codziennie 12:30–15:30 i 19:30–24:00 (w sobotę bez rezerwacji)",tel:"081 497 6322",when:"Opcja na wieczór w Chiaia",src:"Gambero Rosso; Atly (dedicated kitchen space + oven); cirocascella.it"},
- {id:"marem",lvl:"ded",area:"lungomare",n:"Gino Sorbillo Lievito Madre al Mare",t:"Pizzeria",a:"Via Partenope 1 (nabrzeże)",q:"Gino Sorbillo Lievito Madre al Mare, Via Partenope 1, Napoli",lat:40.8316,lng:14.241766,
-  d:"Nadmorski lokal Gino Sorbillo – celiacy zgłaszają dwa osobne piece, oznaczone talerze i nawet calzone GF. Wielkie pizze, widok na zatokę.",
-  h:"Codziennie 12:00–24:00",tel:"081 1933 1280",when:"Pn kolacja (alternatywa)",src:"Find Me Gluten Free; Celiaquita (06.2026); GlutenZero",
-  warn:"Poza pizzą wybór GF jest mały."},
- {id:"bellillo",lvl:"ded",area:"toledo",n:"Bellillo – A Taste of Napoli",t:"Pizzeria / restauracja (AIC)",a:"Via Agostino Depretis 114/124 (przy Piazza Municipio)",q:"Bellillo A Taste of Napoli, Via Agostino Depretis 124, Napoli",lat:40.840508,lng:14.253759,
-  d:"Wpisana do AIC, osobne menu GF: pizza, makaron, arancini, tiramisù, piwo. Celiacy zgłaszają osobny piec i frytownicę GF.",
-  h:"Codziennie 12:00–24:00",tel:"081 1889 3799",when:"Nd kolacja lub Śr lunch",src:"GlutenZero (08.2025, AIC); Find Me Gluten Free",
-  warn:"Pizza GF wyraźnie droższa (ok. 11,50 € vs 6,90 €)."},
- {id:"munaciello",lvl:"ded",area:"centrum",n:"O' Munaciello",t:"Trattoria / pizzeria",a:"Piazza del Gesù Nuovo 26 (Spaccanapoli)",q:"O' Munaciello, Piazza del Gesù Nuovo 26, Napoli",lat:40.8467,lng:14.2515,
-  d:"W samym centrum, obok Gesù Nuovo. Lokalna celiaczka (Reddit): „bardzo dobre ciasto i drugi piec”. Pizza GF z własnego ciasta.",
-  h:"Codziennie 11:00–15:00 i 19:00–24:00",tel:"081 552 1144",when:"Sb obiad (5 min od Santa Chiara) lub Śr lunch",src:"Reddit r/napoli; mangiaresenzaglutine.it (forno dedicato); Campania Senza Glutine",
-  warn:"Brak smażonych rzeczy GF (poza frytkami). Opinie o obsłudze mieszane."},
-
- // ===== Opcje GF – z ostrożnością =====
- {id:"vesi",lvl:"opt",area:"centrum",n:"Vesi",t:"Pizzeria (AIC)",a:"Piazzetta Miraglia 38 (przy Via dei Tribunali)",q:"Pizzeria Vesi senza glutine, Piazzetta Miraglia, Napoli",lat:40.8503,lng:14.2519,
-  d:"Historycznie pierwsza pizzeria dla celiaków w centrum, wpisana do AIC; pizza i fritto GF.",
-  h:"Codziennie, do późna",tel:"081 299995",when:"Awaryjnie w centrum",src:"GlutenZero (02.2026, AIC); Luciano Pignataro (2017); Reddit r/napoli (2024)",
-  warn:"Sprzeczne informacje: dawniej osobny lokal z piecem GF, a lokalna celiaczka pisze dziś o JEDNYM piecu (pizza na folii). Dopłata 3 € za GF. Lepiej Antonio Sorbillo."},
- {id:"leocroce",lvl:"opt",area:"centrum",n:"Leopoldo Cafebar – Spaccanapoli",t:"Bar / cukiernia",a:"Via Benedetto Croce 30/31 (Spaccanapoli)",q:"Leopoldo Cafebar, Via Benedetto Croce 30, Napoli",lat:40.8476,lng:14.2540,
-  d:"Bar Leopoldo w samym centrum – sprzedaje także zapakowane wypieki GF z laboratorium Leopoldo („świetne i tanie jak na GF”).",
-  h:"Pn–Czw 7:30–21:00, Pt–Sb 7:30–24:00, Nd 7:30–23:00",tel:"081 010 8027",when:"Szybka sfogliatella GF w centrum",src:"Find Me Gluten Free (7 ocen bezpieczeństwa); leopoldoinfante.it",
-  warn:"Lokal mieszany – bierzcie tylko zapakowane produkty GF."},
- {id:"rossopomodoro",lvl:"opt",area:"toledo",n:"Rossopomodoro – Piazza Trieste e Trento",t:"Pizzeria (sieć)",a:"Piazza Trieste e Trento 8 (przy Gambrinus)",q:"Rossopomodoro, Piazza Trieste e Trento 8, Napoli",lat:40.8375,lng:14.2495,
-  d:"Neapolitańska sieć z pizzą GF określaną jako certyfikowana przez AIC. Wygodnie przy Galleria Umberto / Plebiscito.",
-  h:"Codziennie",when:"Pn wieczór przy Plebiscito",src:"Napolike (08.2026)",
-  warn:"Zapytaj o osobny piec – sieć, mniej opinii celiaków. Współrzędne przybliżone."},
- {id:"grom",lvl:"opt",area:"toledo",n:"GROM – gelato",t:"Lodziarnia",a:"Via Toledo 206",q:"GROM gelato, Via Toledo 206, Napoli",lat:40.8395,lng:14.2490,
-  d:"Wszystkie lody bez glutenu, są też wafelki GF.",h:"Codziennie",when:"Sb lub Pn na Via Toledo",src:"Find Me Gluten Free"},
- {id:"gelatosita",lvl:"opt",area:"vomero",n:"Gelatosità",t:"Lodziarnia",a:"Via Mario Fiore 2, Vomero",q:"Gelatosità, Via Mario Fiore 2, Napoli",lat:40.8530,lng:14.2280,
-  d:"Lodziarnia deklarująca, że wszystkie smaki są z naturalnie bezglutenowych składników i z kontrolą zanieczyszczeń.",h:"Sprawdź w Google Maps",tel:"081 1957 4347",when:"Poza trasą",src:"Salghero Traveler",warn:"Współrzędne przybliżone."},
- {id:"suisse",lvl:"opt",area:"pompeje",n:"Ristorante Suisse (Pompeje)",t:"Restauracja przy wykopaliskach",a:"Piazza Esedra 10/13, Pompei – przy wejściu dla Artecard",q:"Ristorante Suisse, Piazza Esedra 10, Pompei",lat:40.7483,lng:14.4862,
-  d:"Najwygodniejsza opcja na lunch przed Pompejami. Menu GF: pizza, makaron, lasagne, desery. Celiacy: „pyszne, bezpieczne i wygodne”.",h:"Codziennie",when:"Nd lunch",src:"Find Me Gluten Free"},
- {id:"varnelli",lvl:"opt",area:"pompeje",n:"Varnelli Pizzeria Bistrot (Pompeje)",t:"Pizzeria / restauracja",a:"Via Plinio 15, Pompei – przy przystanku autobusu z Wezuwiusza",q:"Varnelli Pizzeria Bistrot Ristorante, Via Plinio 15, Pompei",lat:40.7478,lng:14.4885,
-  d:"Celiacy: „prawie wszystkie pizze i makarony mogą być GF i bezpieczne dla celiaka”.",h:"Codziennie",when:"Nd lunch (wysiadacie z 808 na Via Plinio!)",src:"Find Me Gluten Free (6 ocen bezpieczeństwa)",warn:"Współrzędne przybliżone."},
- {id:"ventuno",lvl:"opt",area:"pompeje",n:"Ventuno grammi – anima in cucina (Pompeje)",t:"Restauracja",a:"Via Plinio 12, Pompei",q:"Ventuno grammi anima in cucina, Via Plinio 12, Pompei",lat:40.7480,lng:14.4880,
-  d:"„Niesamowita pizza GF, najlepsza jaką jadłam” – recenzja celiaczki. Pizza, makaron, tiramisù GF.",h:"Sprawdź w Google Maps",when:"Nd lunch (alternatywa)",src:"Find Me Gluten Free (5 ocen bezpieczeństwa)",warn:"Współrzędne przybliżone."},
- {id:"alleria",lvl:"ded",area:"pompeje",n:"Alleria Pizzeria Newpolitana (Pompeje)",t:"Pizzeria",a:"Via Sacra 23–27, Pompei (centrum miasta)",q:"Alleria Pizzeria Newpolitana, Via Sacra 25, Pompei",lat:40.7487,lng:14.4985,
-  d:"Najwyżej oceniana pizza GF w Pompejach, z wydzieloną przestrzenią do przygotowania GF.",h:"Od 12:00",when:"Nd – ok. 15 min pieszo od Piazza Esedra",src:"Find Me Gluten Free (24 oceny bezpieczeństwa)"},
- {id:"peppino",lvl:"opt",area:"pompeje",n:"Osteria da Peppino (Pompeje)",t:"Osteria (AIC)",a:"Via Duca d'Aosta 39, Pompei",q:"La Dispensa dell'Oste Osteria da Peppino, Via Duca d'Aosta 39, Pompei",lat:40.74792,lng:14.502045,
-  d:"Wpisana do AIC; prawie całe menu, z domowym makaronem i chlebem, dostępne bez glutenu.",h:"12:00–15:30 i 18:00–23:30",tel:"081 850 4821",when:"Alternatywa w Pompejach",src:"GlutenZero (AIC, 8/10)"},
- {id:"oasi",lvl:"opt",area:"paestum",n:"Oasi Ristorante Pizzeria (Paestum)",t:"Pizzeria / restauracja",a:"Via Magna Graecia 816, Paestum",q:"Oasi Ristorante Pizzeria, Via Magna Graecia 816, Paestum",lat:40.4235,lng:15.0055,
-  d:"Opcje GF: pizza, makaron, desery, piwo. Najlepsza dostępna opcja przy świątyniach.",h:"Zimą godziny skrócone – sprawdź",when:"Wt lunch – z ostrożnością",src:"Find Me Gluten Free (2 oceny)",warn:"Mało opinii – najpewniej prowiant z Leopoldo."},
- {id:"salerno",lvl:"opt",area:"salerno",n:"Salerno Centro Pizzeria Gourmet",t:"Pizzeria",a:"Via Roma 212/214, Salerno",q:"Salerno Centro Pizzeria Gourmet, Via Roma 212, Salerno",lat:40.6788,lng:14.7575,
-  d:"Pizza i fritto bez glutenu, personel zna procedury przeciw zanieczyszczeniu krzyżowemu. Blisko trasy Luci d'Artista.",h:"Wieczorem – zadzwoń",tel:"339 629 6555",when:"Wt kolacja",src:"Celiaquita; celiachiaitalia.com",warn:"Mniej niezależnych opinii – zadzwońcie wcześniej."}
-];
-
-const GF_AVOID = [
- ["Sfogliate e Sfogliatelle (San Gregorio Armeno 24)","Bywa błędnie podawana jako „bezglutenowa” – wg składu na stronie lokalu wszystko z mąki pszennej."],
- ["Concettina ai Tre Santi (Sanità)","Jeden wspólny piec; recenzja celiaka z 2025 r.: „nie robią już bez glutenu”."],
- ["Starita a Materdei","Celiak opisał (TripAdvisor), że „drugi piec GF” był używany głównie do pizz na wynos z glutenem."],
- ["50 Kalò (Ciro Salvo)","Kultowa pizza dla Ciebie, ale celiacy w recenzjach skarżyli się na brak oferty GF – nie planujcie tam posiłku dla żony."],
- ["Gino Sorbillo, Via dei Tribunali 32","Inny lokal niż Antonio Sorbillo pod nr 38 – celiacy ostrzegają przed myleniem."],
- ["Klasyczne cukiernie i friggitorie","Sfogliatelle, babà, cuoppo, pizza fritta – wszystko z mąki pszennej, wspólny olej. Słodkości tylko w Leopoldo Senza Glutine / Casa Infante / Arienzo."]
-];
-
-const GF_TIPS = [
- "Zwroty: „Sono celiaca” – jestem celiaczką; „Senza glutine, per favore”; „Forno separato?” – osobny piec?; „Friggitrice separata?” – osobna frytkownica?; „Contaminazione” – zanieczyszczenie.",
- "Naturalnie bezpieczne zwykle są: mozzarella di bufala, grillowana ryba/mięso, caprese, warzywa – ale pytajcie o mąkę w sosie i wspólny olej.",
- "Fritto (arancini, crocchè, frytki) tylko z osobnej frytkownicy.",
- "Apteki (farmacia) i supermarkety mają działy „senza glutine”.",
- "Aplikacje: AIC Mobile (oficjalna lista AIC) i Find Me Gluten Free."
-];
-
-// ===== Kultowe miejsca z jedzeniem (dla Ciebie) =====
-// gfok: true = żona też zje bezpiecznie na miejscu; false = tylko dla Ciebie
-const HITS = [
- {id:"michele",cat:"Pizza",n:"L'Antica Pizzeria da Michele",since:"XIX w.",a:"Via Cesare Sersale 1 (przy Corso Umberto, 10 min od noclegu)",q:"L'Antica Pizzeria da Michele, Via Cesare Sersale 1, Napoli",lat:40.849735,lng:14.263349,
-  why:"Najsłynniejsza pizzeria świata: w karcie praktycznie tylko margherita i marinara. Stała się legendą po książce i filmie „Jedz, módl się, kochaj”. TasteAtlas: „najbardziej ikoniczna” pizza napoletana, margherita i marinara na świecie.",score:"TasteAtlas 4,4 · ok. 25 tys. ocen",tip:"Kolejka (często ponad godzinę) – weź numerek przy wejściu. Najszybciej rano ok. 10:30–11:00.",gfok:false,h:"Codziennie 10:30–23:00"},
- {id:"gino",cat:"Pizza",n:"Gino e Toto Sorbillo",since:"1935",a:"Via dei Tribunali 32",q:"Gino e Toto Sorbillo, Via dei Tribunali 32, Napoli",lat:40.85037,lng:14.25527,
-  why:"Najbardziej rozpoznawalny pizzaiolo Neapolu; wysoko w rankingu 50 Top Pizza Italia. Ogromne pizze, kolejka na ulicy. Kombinacja idealna: Ty u Gino, żona po sąsiedzku u Antonio Sorbillo (nr 38, piec GF).",score:"TasteAtlas 4,5 · ok. 21 tys. ocen",tip:"Zapisz się na liście u wejścia. Niedziela – zamknięte (Pn–Sb).",gfok:false,h:"Pn–Sb 12:00–23:30"},
- {id:"starita",cat:"Pizza",n:"Pizzeria Starita a Materdei",since:"1901",a:"Via Materdei 27 (10 min od MANN)",q:"Pizzeria Starita, Via Materdei 27, Napoli",lat:40.85593,lng:14.246435,
-  why:"Numer 1 na liście tradycyjnych restauracji Neapolu wg TasteAtlas. Miejsce narodzin pizzy montanara (smażona, potem dopiekana) – „najbardziej ikoniczna na świecie”.",score:"TasteAtlas 4,6 · ok. 11 tys. ocen (Google ok. 14 tys.)",tip:"Zamknięte w PONIEDZIAŁKI. Pasuje w sobotę (przed MANN) lub niedzielę wieczorem.",gfok:false,h:"Wt–Nd 12:00–15:30 i 19:00–23:30"},
- {id:"kalo",cat:"Pizza",n:"50 Kalò di Ciro Salvo",since:"2014",a:"Piazza Sannazaro 201/B (Mergellina)",q:"50 Kalò, Piazza Sannazzaro 201, Napoli",lat:40.82836,lng:14.220152,
-  why:"Pizza „najbardziej ikoniczna na świecie” wg TasteAtlas; Ciro Salvo – trzecie pokolenie pizzaiolo, Tre Spicchi Gambero Rosso, czołówka 50 Top Pizza. Słynne ultralekkie ciasto i najlepsze fritti.",score:"TasteAtlas 4,5 · ok. 13 tys. ocen",tip:"Daleko od centrum (metro L2 Mergellina / taksówka). Dla żony – brak pewnej opcji GF.",gfok:false,h:"Codziennie 12:00–16:30 i 18:30–00:30"},
- {id:"vitagliano",cat:"Pizza",n:"10 Diego Vitagliano – Santa Lucia",since:"",a:"Via Santa Lucia 78",q:"10 Diego Vitagliano Pizzeria Santa Lucia, Via Santa Lucia 78, Napoli",lat:40.832314,lng:14.248774,
-  why:"1. miejsce 50 Top Pizza World 2023 i 50 Top Pizza Italia 2024. Nowoczesna pizza z wysokim, alweolowanym rantem. Oboje zjecie – osobny box z piecem GF.",score:"Tripadvisor 4,2 · ok. 330 opinii (nowy lokal)",tip:"Bez rezerwacji – kolejka. W planie: poniedziałkowa kolacja.",gfok:true,h:"Codziennie 12:00–15:15 i 19:00–24:00"},
- {id:"concettina",cat:"Pizza",n:"Concettina ai Tre Santi",since:"",a:"Via Arena della Sanità 7/bis (Sanità)",q:"Pizzeria Concettina ai Tre Santi, Via Arena della Sanità 7, Napoli",lat:40.857433,lng:14.252263,
-  why:"Rodzinna pizzeria Ciro Olivy – symbol odrodzenia dzielnicy Sanità, w czołówce rankingu 50 Top Pizza Italia. TasteAtlas: najbardziej ikoniczne pizzelle napoletane.",score:"50 Top Pizza Italia – czołówka rankingu",tip:"Pn – w planie w okolicy (lunch po MANN). Nie dla celiaka.",gfok:false,h:"Pn–Sb (niedziela zamknięte)"},
- {id:"dimatteo",cat:"Street food",n:"Antica Pizzeria e Friggitoria Di Matteo",since:"",a:"Via dei Tribunali 94 (2 min od noclegu)",q:"Pizzeria Di Matteo, Via dei Tribunali 94, Napoli",lat:40.8517,lng:14.2580,
-  why:"Kultowe okienko z frittatiną di pasta, arancini i pizzą a portafoglio. TasteAtlas: najbardziej ikoniczna pizza fritta i calzone. Klasyka street foodu Via dei Tribunali.",score:"TasteAtlas – „most iconic” pizza fritta",tip:"Bierz frittatinę z okienka „na wynos” – kosztuje grosze.",gfok:false,h:"Pn–Sb"},
- {id:"masardona",cat:"Street food",n:"La Masardona",since:"1945",a:"Piazza Vittoria 5 (Lungomare) · siedziba historyczna: Via G. C. Capaccio 27",q:"Antica Friggitoria La Masardona, Piazza Vittoria 5, Napoli",lat:40.832764,lng:14.241853,
-  why:"„Mama pizzy smażonej” – od 1945 r., założona przez Annę Manfredi. Pizza fritta „Completa” z cicoli, ricottą i pomidorem oraz mały format „Battilocchio”. W rankingu 50 Top Pizza Italia.",score:"Tripadvisor 4,6 · ok. 2,8 tys. opinii",tip:"Piazza Vittoria jest 5 min od Castel dell'Ovo – idealny przystanek w poniedziałek wieczorem.",gfok:false,h:"12:00–16:30 i 19:00–23:00/24:00"},
- {id:"attanasio",cat:"Słodkie",n:"Antico Forno delle Sfogliatelle Calde Fratelli Attanasio",since:"",a:"Vico Ferrovia 1–4 (przy dworcu Centrale)",q:"Sfogliatelle Attanasio, Vico Ferrovia 1, Napoli",lat:40.8524,lng:14.2706,
-  why:"Sfogliatelle podawane gorące, prosto z pieca. TasteAtlas: „najbardziej ikoniczna sfogliatella na świecie”.",score:"TasteAtlas 4,6 · ok. 3,5 tys. ocen",tip:"Po drodze na dworzec Centrale we wtorek rano!",gfok:false,h:"Wt–Nd od ok. 6:30"},
- {id:"pintauro",cat:"Słodkie",n:"Pasticceria Pintauro 1785",since:"1785",a:"Via Toledo 275",q:"Pasticceria Pintauro 1785, Via Toledo 275, Napoli",lat:40.83937,lng:14.248373,
-  why:"Miejsce, gdzie sfogliatella przybrała dzisiejszą formę (Pasquale Pintauro, XIX w.). Po remoncie ponownie otwarta w marcu 2026 w historycznym lokalu. Spróbuj też frolli.",score:"Tripadvisor 4,0 · ok. 1 tys. opinii",tip:"Na trasie Via Toledo (Sb i Pn).",gfok:false,h:"Codziennie 9:00–21:00"},
- {id:"scaturchio",cat:"Słodkie",n:"Pasticceria Scaturchio",since:"",a:"Piazza San Domenico Maggiore 19",q:"Pasticceria Scaturchio, Piazza San Domenico Maggiore 19, Napoli",lat:40.8486,lng:14.2547,
-  why:"Historyczna cukiernia w sercu Spaccanapoli – słynie z czekoladowego „ministeriale”, babà i sfogliatelli.",score:"Klasyk przewodników",tip:"W planie: sobotnie śniadanie.",gfok:false,h:"Codziennie"},
- {id:"carraturo",cat:"Słodkie",n:"Antica Pasticceria Carraturo",since:"1837",a:"Via Casanova 97 (Porta Capuana)",q:"Antica Pasticceria Carraturo, Via Casanova 97, Napoli",lat:40.855057,lng:14.267263,
-  why:"Historyczna cukiernia z 1837 r.; przypisuje się jej wynalezienie sfogliatelli frolla. TasteAtlas: polecane roccocò.",score:"TasteAtlas – polecane",tip:"10 min od noclegu na wschód. Wt zamknięte (wg Bing).",gfok:false,h:"Pn, Śr–Nd 7:00–22:00"},
- {id:"gambrinus",cat:"Kawa",n:"Gran Caffè Gambrinus",since:"1860",a:"Via Chiaia 1 (Piazza Trieste e Trento)",q:"Gran Caffè Gambrinus, Via Chiaia 1, Napoli",lat:40.8372,lng:14.2490,
-  why:"Najsłynniejsza kawiarnia Neapolu – secesyjne sale, tradycja caffè sospeso. Espresso al banco i babà.",score:"Klasyk przewodników",tip:"Kawa przy barze jest dużo tańsza niż przy stoliku.",gfok:false,h:"Codziennie"},
- {id:"poppella",cat:"Słodkie",n:"Pasticceria Poppella",since:"",a:"Via Arena della Sanità (Sanità)",q:"Pasticceria Poppella, Via Arena della Sanità, Napoli",lat:40.8576,lng:14.2528,
-  why:"„Fiocco di neve” – bułeczka z kremem z ricotty i mleka, bardzo popularna w mediach społecznościowych.",score:"Popularna w social mediach",tip:"Pn, obok Concettiny – po MANN.",gfok:false,h:"Sprawdź w Google Maps"},
- {id:"nennella",cat:"Trattoria",n:"Trattoria da Nennella",since:"1949",a:"Piazza Carità 22 (przy Via Toledo)",q:"Trattoria da Nennella, Piazza Carità 22, Napoli",lat:40.844643,lng:14.249792,
-  why:"Kultowa, głośna trattoria z kelnerami tańczącymi między stolikami – show i pasta e patate con provola. Menu ok. 17 € (pierwsze, drugie, dodatek).",score:"Tripadvisor 4,0 · ok. 11,9 tys. opinii",tip:"Rezerwacja tylko tego samego dnia od 10:00 telefonicznie (081 414338) lub osobiście. Niedziela zamknięte.",gfok:false,h:"Pn–Sb 12:00–15:30 i 18:45–23:30"},
- {id:"tandem",cat:"Trattoria",n:"Tandem Ragù",since:"",a:"Via Giovanni Paladino 51",q:"Tandem Ragù, Via Giovanni Paladino 51, Napoli",lat:40.8475,lng:14.2563,
-  why:"TasteAtlas: „najbardziej ikoniczne” ragù napoletano. Cała karta kręci się wokół ragù – makaron, „scarpetta” z chlebem.",score:"TasteAtlas – most iconic ragù",tip:"W planie: sobota wieczór (żona – Zero Zero Grano).",gfok:false,h:"Codziennie"},
- {id:"donato",cat:"Trattoria",n:"Antica Trattoria e Pizzeria da Donato",since:"1956",a:"Okolice Piazza Garibaldi",q:"Antica Trattoria e Pizzeria da Donato, Napoli",lat:40.8510,lng:14.2700,
-  why:"Na liście najlepszych tradycyjnych restauracji Neapolu wg TasteAtlas – słynie z parmigiany z kopru, gattò ziemniaczanego i ziti z ragù.",score:"TasteAtlas 4,6 · ok. 2,4 tys. ocen",tip:"Współrzędne przybliżone – otwórz kartę w Google Maps.",gfok:false,h:"Sprawdź w Google Maps"},
- {id:"mimi",cat:"Trattoria",n:"Mimì alla Ferrovia",since:"",a:"Okolice dworca Centrale",q:"Mimì alla Ferrovia, Napoli",lat:40.8540,lng:14.2735,
-  why:"Historyczna restauracja przy dworcu, polecana przez TasteAtlas za spaghetti alle vongole.",score:"TasteAtlas – polecane",tip:"Współrzędne przybliżone.",gfok:false,h:"Sprawdź w Google Maps"},
- {id:"mattonella",cat:"Trattoria",n:"Osteria della Mattonella",since:"",a:"Okolice Chiaia / Monte di Dio",q:"Osteria della Mattonella, Napoli",lat:40.8350,lng:14.2440,
-  why:"TasteAtlas: „najbardziej ikoniczna” pasta alla genovese.",score:"TasteAtlas – most iconic genovese",tip:"Mała osteria – lepiej zarezerwować. Współrzędne przybliżone.",gfok:false,h:"Sprawdź w Google Maps"},
- {id:"chalet",cat:"Słodkie",n:"Chalet Ciro (Mergellina)",since:"",a:"Via Francesco Caracciolo, Mergellina",q:"Chalet Ciro, Mergellina, Napoli",lat:40.8285,lng:14.2210,
-  why:"TasteAtlas: „najbardziej ikoniczne” graffe napoletane. Kultowy kiosk z lodami i pączkami nad morzem.",score:"TasteAtlas – most iconic graffe",tip:"Łącz z 50 Kalò (to samo miejsce).",gfok:false,h:"Codziennie"}
+window.GF = [
+  {
+    "id": "zero-zero-grano-via-carlo-de-cesare-40-80132-napoli-na",
+    "name": "Zero Zero Grano",
+    "address": "Via Carlo de Cesare 40, 80132 Napoli NA",
+    "city": "Napoli",
+    "category": "Restaurant",
+    "price": "$$",
+    "fmgfRatings": 116,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Pasta",
+      "Bread/Buns",
+      "Dessert",
+      "Meatballs",
+      "Seafood",
+      "Beer"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/zero-zero-grano/6228017252794368",
+    "listMembership": [
+      "naples",
+      "restaurants",
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Totally gluten free and safe for coeliacs!",
+    "safetyFeatures": [
+      "Dedicated GF kitchen"
+    ],
+    "tier": "dedicated",
+    "phone": "081 060 6698",
+    "website": "https://www.zerozerograno.it/",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Zero+Zero+Grano%2C+Via+Carlo+de+Cesare+40%2C+80132+Napoli+NA",
+    "lat": 40.851494,
+    "lon": 14.271312,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "il-forno-di-giojo-viale-privato-albino-albini-6-80127-napoli-na",
+    "name": "Il Forno di Giojo'",
+    "address": "Viale Privato Albino Albini 6, 80127 Napoli NA",
+    "city": "Napoli",
+    "category": "Bakery",
+    "price": "$",
+    "fmgfRatings": 5,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Bread/Buns",
+      "Pizza",
+      "Cakes",
+      "Dessert",
+      "Arancini",
+      "Croissants"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/il-forno-di-giojo/6051646916657152",
+    "listMembership": [
+      "naples",
+      "restaurants",
+      "bakeries",
+      "dedicated-facilities"
+    ],
+    "featuredReview": "I find it rare to find a gluten free location that has sweet and savory items.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Il+Forno+di+Giojo%27%2C+Viale+Privato+Albino+Albini+6%2C+80127+Napoli+NA",
+    "lat": 40.86026,
+    "lon": 14.267836,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "grom-via-toledo-via-toledo-206-80132-napoli-na",
+    "name": "GROM – Via Toledo",
+    "address": "Via Toledo 206, 80132 Napoli NA",
+    "city": "Napoli",
+    "category": "Ice Cream Shop",
+    "price": "$$",
+    "fmgfRatings": 58,
+    "fmgfSafetyRatings": 44,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Gelato",
+      "Ice Cream Cones",
+      "Ice Cream",
+      "Dessert",
+      "Crepes"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/grom/5170470897188864",
+    "listMembership": [
+      "naples",
+      "restaurants"
+    ],
+    "featuredReview": "All ice cream is gluten free and there are GF cones available.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=GROM+%E2%80%93+Via+Toledo%2C+Via+Toledo+206%2C+80132+Napoli+NA",
+    "lat": 40.842926,
+    "lon": 14.259674,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "leopoldo-cafebar-senza-glutine-piazza-cavour-78-79-80137-napoli-na",
+    "name": "Leopoldo Cafebar - Senza Glutine",
+    "address": "Piazza Cavour 78/79, 80137 Napoli NA",
+    "city": "Napoli",
+    "category": "Dessert Shop",
+    "price": "$",
+    "fmgfRatings": 298,
+    "fmgfSafetyRatings": 140,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Cakes",
+      "Dessert",
+      "Bread/Buns",
+      "Pastries",
+      "Cookies",
+      "Donuts"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/leopoldo/4951456945930240",
+    "listMembership": [
+      "naples",
+      "restaurants",
+      "bakeries"
+    ],
+    "featuredReview": "The entire establishment is gluten free so no need to be concerned with cross contamination.",
+    "safetyFeatures": [
+      "Dedicated fryer; dedicated kitchen reported"
+    ],
+    "tier": "high",
+    "phone": "081 010 8582",
+    "website": "https://leopoldoinfante.it/",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Leopoldo+Cafebar+-+Senza+Glutine%2C+Piazza+Cavour+78%2F79%2C+80137+Napoli+NA",
+    "lat": 40.85783,
+    "lon": 14.262446,
+    "coordApprox": true,
+    "note": "FMGF labels the listing as GF menu, while reviewers repeatedly describe the shop as fully GF."
+  },
+  {
+    "id": "lucignolo-bella-pizza-piazza-nazionale-87-80143-napoli-na",
+    "name": "Lucignolo Bella Pizza",
+    "address": "Piazza Nazionale 87, 80143 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$",
+    "fmgfRatings": 62,
+    "fmgfSafetyRatings": 24,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Beer",
+      "Dessert",
+      "Risotto",
+      "Calamari"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/lucignolo-bella-pizza/5070420561231872",
+    "listMembership": [
+      "naples",
+      "restaurants"
+    ],
+    "featuredReview": "Protocols are commonly used for celiac orders.",
+    "safetyFeatures": [
+      "GF menu; celiac protocols"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Lucignolo+Bella+Pizza%2C+Piazza+Nazionale+87%2C+80143+Napoli+NA",
+    "lat": 40.854824,
+    "lon": 14.278088,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "pizzeria-antonio-sorbillo-via-dei-tribunali-38-80138-napoli-na",
+    "name": "Pizzeria Antonio Sorbillo",
+    "address": "Via dei Tribunali 38, 80138 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$",
+    "fmgfRatings": 47,
+    "fmgfSafetyRatings": 22,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Beer",
+      "Dessert",
+      "Tiramisu",
+      "Cheesecake"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/pizzeria-antonio-sorbillo/5904287837847552",
+    "listMembership": [
+      "naples",
+      "restaurants"
+    ],
+    "featuredReview": "Gluten-free pizzas are baked in a separate oven and prepared separately.",
+    "safetyFeatures": [
+      "Dedicated pizza oven; dedicated fryer; dedicated kitchen space"
+    ],
+    "tier": "high",
+    "phone": "081 033 1009",
+    "website": "https://pizzeriasorbilloantonio.it/",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Pizzeria+Antonio+Sorbillo%2C+Via+dei+Tribunali+38%2C+80138+Napoli+NA",
+    "lat": 40.84829,
+    "lon": 14.26205,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "la-locanda-gesu-vecchio-via-giovanni-paladino-26-80138-napoli-na",
+    "name": "La Locanda Gesù Vecchio",
+    "address": "Via Giovanni Paladino 26, 80138 Napoli NA",
+    "city": "Napoli",
+    "category": "Italian Restaurant",
+    "price": "$",
+    "fmgfRatings": 30,
+    "fmgfSafetyRatings": 11,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pasta",
+      "Bread/Buns",
+      "Salad",
+      "Dessert",
+      "Cakes"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/la-locanda-gesu-vecchio/5244313469059072",
+    "listMembership": [
+      "naples",
+      "restaurants"
+    ],
+    "featuredReview": "Gluten-free menu available.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=La+Locanda+Ges%C3%B9+Vecchio%2C+Via+Giovanni+Paladino+26%2C+80138+Napoli+NA",
+    "lat": 40.847678,
+    "lon": 14.258926,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "diego-vitagliano-pizzeria-santa-lucia-via-santa-lucia-78-82-80132-napoli-na",
+    "name": "Diego Vitagliano Pizzeria – Santa Lucia",
+    "address": "Via Santa Lucia 78-82, 80132 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$$",
+    "fmgfRatings": 30,
+    "fmgfSafetyRatings": 16,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Beer",
+      "Dessert",
+      "Fries",
+      "Calzones"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/diego-vitagliano-pizzeria/4658453708931072",
+    "listMembership": [
+      "naples",
+      "restaurants"
+    ],
+    "featuredReview": "Not sure pizza gets any better in Napoli for celiacs.",
+    "safetyFeatures": [
+      "Separate glass GF box and oven reported"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Diego+Vitagliano+Pizzeria+%E2%80%93+Santa+Lucia%2C+Via+Santa+Lucia+78-82%2C+80132+Napoli+NA",
+    "lat": 40.850036,
+    "lon": 14.273996,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "pizzeria-starita-via-materdei-27-28-80136-napoli-na",
+    "name": "Pizzeria Starita",
+    "address": "Via Materdei 27/28, 80136 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$",
+    "fmgfRatings": 36,
+    "fmgfSafetyRatings": 5,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Pasta",
+      "Beer",
+      "Dessert"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/pizzeria-starita/5498963067666432",
+    "listMembership": [
+      "naples",
+      "restaurants"
+    ],
+    "featuredReview": "Mixed celiac reports; verify current oven and cross-contact practice.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Pizzeria+Starita%2C+Via+Materdei+27%2F28%2C+80136+Napoli+NA",
+    "lat": 40.845014,
+    "lon": 14.264162,
+    "coordApprox": true,
+    "note": "Earlier celiac report warned that the GF oven may also have been used for gluten takeaway pizzas."
+  },
+  {
+    "id": "bowl-napoli-via-salvatore-de-renzi-8-80138-napoli-na",
+    "name": "Bowl Napoli",
+    "address": "Via Salvatore de Renzi 8, 80138 Napoli NA",
+    "city": "Napoli",
+    "category": "Health Food Restaurant",
+    "price": "$",
+    "fmgfRatings": 27,
+    "fmgfSafetyRatings": 11,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pancakes",
+      "Acai Bowls",
+      "Rice Bowls",
+      "Poke",
+      "Bread/Buns"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/bowl-napoli/5841013538684928",
+    "listMembership": [
+      "naples",
+      "restaurants"
+    ],
+    "featuredReview": "Perfect for people with celiac disease.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Bowl+Napoli%2C+Via+Salvatore+de+Renzi+8%2C+80138+Napoli+NA",
+    "lat": 40.85099,
+    "lon": 14.265636,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "pizzaioli-veraci-vico-tre-re-a-toledo-1-80132-napoli-na",
+    "name": "Pizzaioli Veraci",
+    "address": "Vico Tre Re a Toledo 1, 80132 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$",
+    "fmgfRatings": 127,
+    "fmgfSafetyRatings": 34,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Calzones",
+      "Beer",
+      "Dessert",
+      "Pasta",
+      "Salad"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/pizzaioli-veraci/6535011815784448",
+    "listMembership": [
+      "restaurants"
+    ],
+    "featuredReview": "This was by far the best gluten free and celiac safe pizza I’ve ever had.",
+    "safetyFeatures": [
+      "Dedicated pizza oven; dedicated fryer; dedicated pasta water; dedicated kitchen reported"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Pizzaioli+Veraci%2C+Vico+Tre+Re+a+Toledo+1%2C+80132+Napoli+NA",
+    "lat": 40.847156,
+    "lon": 14.269442,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "mama-eat-via-alessandro-manzoni-6-80123-napoli",
+    "name": "Mama Eat",
+    "address": "Via Alessandro Manzoni 6, 80123 Napoli",
+    "city": "Napoli",
+    "category": "Italian Restaurant",
+    "price": "$$",
+    "fmgfRatings": 27,
+    "fmgfSafetyRatings": 4,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pasta",
+      "Pizza",
+      "Dessert",
+      "Beer",
+      "Bread/Buns",
+      "Arancini"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/mama-eat/6040642250080256",
+    "listMembership": [
+      "restaurants"
+    ],
+    "featuredReview": "Two kitchens, one entirely GF.",
+    "safetyFeatures": [
+      "Dedicated fryer; dedicated pizza oven; dedicated pasta water"
+    ],
+    "tier": "high",
+    "phone": "081 714 8696",
+    "website": "http://www.mamaeat.com/",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Mama+Eat%2C+Via+Alessandro+Manzoni+6%2C+80123+Napoli",
+    "lat": 40.84352,
+    "lon": 14.277912,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "pizzeria-errico-porzio-lungomare-via-partenope-11-12-80121-napoli-na",
+    "name": "Pizzeria Errico Porzio – Lungomare",
+    "address": "Via Partenope 11/12, 80121 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$$",
+    "fmgfRatings": 16,
+    "fmgfSafetyRatings": 7,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Beer",
+      "Tiramisu",
+      "Dessert",
+      "Croquettes",
+      "Arancini"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/errico-porzio/5050588796157952",
+    "listMembership": [
+      "restaurants"
+    ],
+    "featuredReview": "GF menu with dedicated equipment reported.",
+    "safetyFeatures": [
+      "Dedicated pizza oven; dedicated fryer"
+    ],
+    "tier": "high",
+    "phone": "081 051 3666",
+    "website": "https://www.pizzerierricoporzio.it/",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Pizzeria+Errico+Porzio+%E2%80%93+Lungomare%2C+Via+Partenope+11%2F12%2C+80121+Napoli+NA",
+    "lat": 40.845788,
+    "lon": 14.268364,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "leopoldo-cafebar-benedetto-croce-via-benedetto-croce-30-31-80134-napoli-na",
+    "name": "Leopoldo Cafebar – Benedetto Croce",
+    "address": "Via Benedetto Croce 30/31, 80134 Napoli NA",
+    "city": "Napoli",
+    "category": "Cafe",
+    "price": "$",
+    "fmgfRatings": 17,
+    "fmgfSafetyRatings": 7,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Dessert",
+      "Cakes",
+      "Croissants",
+      "Pastries",
+      "Cookies"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/leopoldo/5812768582533120",
+    "listMembership": [
+      "bakeries"
+    ],
+    "featuredReview": "Very good pastries for a decent GF price.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Leopoldo+Cafebar+%E2%80%93+Benedetto+Croce%2C+Via+Benedetto+Croce+30%2F31%2C+80134+Napoli+NA",
+    "lat": 40.850306,
+    "lon": 14.259718,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "casa-infante-zero-glutine-largo-antignano-20-80128-napoli-na",
+    "name": "Casa Infante Zero Glutine",
+    "address": "Largo Antignano 20, 80128 Napoli NA",
+    "city": "Napoli",
+    "category": "Pastry Shop",
+    "price": "$",
+    "fmgfRatings": 3,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Dessert",
+      "Pastries",
+      "Bread/Buns",
+      "Cakes",
+      "Muffins",
+      "Cookies"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/casa-infante/5210348845400064",
+    "listMembership": [
+      "bakeries",
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Perfect place in a nice neighbourhood.",
+    "safetyFeatures": [
+      "Dedicated GF; dedicated fryer reported"
+    ],
+    "tier": "dedicated",
+    "phone": "081 1953 4637",
+    "website": "https://www.casainfante.it/",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Casa+Infante+Zero+Glutine%2C+Largo+Antignano+20%2C+80128+Napoli+NA",
+    "lat": 40.859972,
+    "lon": 14.277428,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "pasticceria-generoso-via-iv-novembre-106-80056-ercolano-na",
+    "name": "Pasticceria Generoso",
+    "address": "Via IV Novembre 106, 80056 Ercolano NA",
+    "city": "Ercolano",
+    "category": "Pastry Shop",
+    "price": "$$",
+    "fmgfRatings": 6,
+    "fmgfSafetyRatings": 3,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Cakes",
+      "Tarts",
+      "Cheesecake",
+      "Ice Cream",
+      "Cookies"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/pasticceria-generoso/5679525881315328",
+    "listMembership": [
+      "bakeries"
+    ],
+    "featuredReview": "Dedicated display cabinet with a broad GF selection.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Pasticceria+Generoso%2C+Via+IV+Novembre+106%2C+80056+Ercolano+NA",
+    "lat": 40.79853,
+    "lon": 14.349894,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "mr-pancake-via-tino-di-camaino-21-80128-napoli-na",
+    "name": "Mr. Pancake",
+    "address": "Via Tino di Camaino 21, 80128 Napoli NA",
+    "city": "Napoli",
+    "category": "Confectionery Store",
+    "price": "",
+    "fmgfRatings": 2,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pancakes",
+      "Biscuits",
+      "Muffins",
+      "Crepes",
+      "Cookies"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/mr-pancake/5928048749051904",
+    "listMembership": [
+      "bakeries"
+    ],
+    "featuredReview": "Up to 22-Nov-2025, GF dedicated facility.",
+    "safetyFeatures": [
+      "No current GF menu confirmation"
+    ],
+    "tier": "unknown",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Mr.+Pancake%2C+Via+Tino+di+Camaino+21%2C+80128+Napoli+NA",
+    "lat": 40.848074,
+    "lon": 14.276768,
+    "coordApprox": true,
+    "note": "FMGF review says it had been dedicated through 22 Nov 2025; verify current status."
+  },
+  {
+    "id": "gaiangos-senza-glutine-via-risorgimento-70-80126-napoli-na",
+    "name": "Gaiangos Senza Glutine",
+    "address": "Via Risorgimento 70, 80126 Napoli NA",
+    "city": "Napoli",
+    "category": "Pastry Shop",
+    "price": "",
+    "fmgfRatings": 1,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Cakes",
+      "Bread/Buns",
+      "Cookies",
+      "Focaccia",
+      "Pastries"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/gaiangos/5095991454072832",
+    "listMembership": [
+      "bakeries",
+      "dedicated-facilities"
+    ],
+    "featuredReview": "One of the best bakery in town.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Gaiangos+Senza+Glutine%2C+Via+Risorgimento+70%2C+80126+Napoli+NA",
+    "lat": 40.85207,
+    "lon": 14.266054,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "siani-senza-glutine-via-domenico-fontana-47-a-80128-napoli-na",
+    "name": "Siani Senza Glutine",
+    "address": "Via Domenico Fontana 47/A, 80128 Napoli NA",
+    "city": "Napoli",
+    "category": "Pastry Shop",
+    "price": "$$",
+    "fmgfRatings": 1,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Pastries",
+      "Bakery"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/siani-senza-glutine/4923793967808512",
+    "listMembership": [
+      "bakeries",
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Excellent gluten-free bakery with a helpful staff.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Siani+Senza+Glutine%2C+Via+Domenico+Fontana+47%2FA%2C+80128+Napoli+NA",
+    "lat": 40.84397,
+    "lon": 14.276196,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "i-sapori-di-napoli-via-san-biagio-dei-librai-110-80138-napoli-na",
+    "name": "I Sapori di Napoli",
+    "address": "Via San Biagio dei Librai 110, 80138 Napoli NA",
+    "city": "Napoli",
+    "category": "Cafe",
+    "price": "$",
+    "fmgfRatings": 6,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Croissants",
+      "Cakes"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/i-sapori-di-napoli/5377446140051456",
+    "listMembership": [
+      "bakeries"
+    ],
+    "featuredReview": "Little coffee spot with GF options.",
+    "safetyFeatures": [
+      "No GF menu"
+    ],
+    "tier": "unknown",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=I+Sapori+di+Napoli%2C+Via+San+Biagio+dei+Librai+110%2C+80138+Napoli+NA",
+    "lat": 40.85702,
+    "lon": 14.277296,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "scaturchio-corso-novara-corso-novara-8-80142-napoli-na",
+    "name": "Scaturchio – Corso Novara",
+    "address": "Corso Novara 8, 80142 Napoli NA",
+    "city": "Napoli",
+    "category": "Bakery",
+    "price": "",
+    "fmgfRatings": 4,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Croissants"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/scaturchio/6015200501563392",
+    "listMembership": [
+      "bakeries"
+    ],
+    "featuredReview": "",
+    "safetyFeatures": [
+      "No GF menu"
+    ],
+    "tier": "unknown",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Scaturchio+%E2%80%93+Corso+Novara%2C+Corso+Novara+8%2C+80142+Napoli+NA",
+    "lat": 40.852844,
+    "lon": 14.260158,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "the-gluten-free-lab-via-marra-50-80041-scafati-sa",
+    "name": "The Gluten Free Lab",
+    "address": "Via Marra 50, 80041 Scafati SA",
+    "city": "Scafati",
+    "category": "Bakery",
+    "price": "$",
+    "fmgfRatings": 7,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Pasta",
+      "Cookies",
+      "Bread/Buns",
+      "Croissants",
+      "Cakes"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/the-gluten-free-lab/5642732260950016",
+    "listMembership": [
+      "bakeries",
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Grocery and bakery with pizza, calzone, bread, cakes and pasta.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=The+Gluten+Free+Lab%2C+Via+Marra+50%2C+80041+Scafati+SA",
+    "lat": 40.750962,
+    "lon": 14.51688,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "the-genuine-elite-via-senatore-r-pezzullo-51-80027-frattamaggiore-na",
+    "name": "The Genuine Elite",
+    "address": "Via Senatore R. Pezzullo 51, 80027 Frattamaggiore NA",
+    "city": "Frattamaggiore",
+    "category": "Espresso Bar",
+    "price": "$$",
+    "fmgfRatings": 2,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Dessert",
+      "Beer (gluten-reduced)",
+      "Croissants",
+      "Muffins",
+      "Cakes"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/the-genuine-elite/6250811860844544",
+    "listMembership": [
+      "bakeries"
+    ],
+    "featuredReview": "Wide range of GF options with seating.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "unknown",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=The+Genuine+Elite%2C+Via+Senatore+R.+Pezzullo+51%2C+80027+Frattamaggiore+NA",
+    "lat": 40.938266,
+    "lon": 14.27793,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "bar-olimpiade-corso-vittorio-emanuele-26-80059-torre-del-greco-na",
+    "name": "Bar Olimpiade",
+    "address": "Corso Vittorio Emanuele 26, 80059 Torre del Greco NA",
+    "city": "Torre del Greco",
+    "category": "Dessert Shop",
+    "price": "",
+    "fmgfRatings": 1,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Cakes",
+      "Cookies"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/olimpiade/6379073719107584",
+    "listMembership": [
+      "bakeries"
+    ],
+    "featuredReview": "A small stand with packaged GF sweets.",
+    "safetyFeatures": [
+      "No GF menu; packaged products"
+    ],
+    "tier": "unknown",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Bar+Olimpiade%2C+Corso+Vittorio+Emanuele+26%2C+80059+Torre+del+Greco+NA",
+    "lat": 40.793416,
+    "lon": 14.367764,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "collina-positano-bakery-via-cristoforo-colombo-1-3-84017-positano-sa",
+    "name": "Collina Positano Bakery",
+    "address": "Via Cristoforo Colombo 1/3, 84017 Positano SA",
+    "city": "Positano",
+    "category": "Pastry Shop",
+    "price": "$",
+    "fmgfRatings": 33,
+    "fmgfSafetyRatings": 8,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pastries",
+      "Cakes",
+      "Bread/Buns"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/collina-positano-bakery/4511497070444544",
+    "listMembership": [
+      "bakeries"
+    ],
+    "featuredReview": "",
+    "safetyFeatures": [
+      "GF menu reported"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Collina+Positano+Bakery%2C+Via+Cristoforo+Colombo+1%2F3%2C+84017+Positano+SA",
+    "lat": 40.620918,
+    "lon": 14.478058,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "o-fish-seafood-bar-corso-italia-29-80067-sorrento-na",
+    "name": "O' Fish Seafood Bar",
+    "address": "Corso Italia 29, 80067 Sorrento NA",
+    "city": "Sorrento",
+    "category": "Seafood Restaurant",
+    "price": "$",
+    "fmgfRatings": 145,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Fish & Chips",
+      "Fries",
+      "Calamari",
+      "Seafood",
+      "Beer"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/o-fish/5752412778659840",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "An absolute must-visit in Sorrento for celiac travellers.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=O%27+Fish+Seafood+Bar%2C+Corso+Italia+29%2C+80067+Sorrento+NA",
+    "lat": 40.628874,
+    "lon": 14.366428,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "l-angolo-delle-delizie-via-tironi-di-moccia-32-80056-ercolano-na",
+    "name": "L'angolo delle delizie",
+    "address": "Via Tironi di Moccia 32, 80056 Ercolano NA",
+    "city": "Ercolano",
+    "category": "Grocery Store",
+    "price": "$",
+    "fmgfRatings": 8,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Bread/Buns",
+      "Beer",
+      "Dessert",
+      "Pizza",
+      "Cakes"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/langolo-delle-delizie/5173355343118336",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Amazing range of gluten-free foods.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=L%27angolo+delle+delizie%2C+Via+Tironi+di+Moccia+32%2C+80056+Ercolano+NA",
+    "lat": 40.798224,
+    "lon": 14.340038,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "cafiero-gelato-piazza-della-repubblica-13-80063-piano-di-sorrento-na",
+    "name": "Cafiero Gelato",
+    "address": "Piazza della Repubblica 13, 80063 Piano di Sorrento NA",
+    "city": "Piano di Sorrento",
+    "category": "Ice Cream Shop",
+    "price": "$",
+    "fmgfRatings": 10,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Ice Cream Cones",
+      "Cakes",
+      "Ice Cream",
+      "Bread/Buns",
+      "Cookies"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/cafiero-gelato/4912570633158656",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Everything sold was reported gluten free.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Cafiero+Gelato%2C+Piazza+della+Repubblica+13%2C+80063+Piano+di+Sorrento+NA",
+    "lat": 40.646464,
+    "lon": 14.409086,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "gasparotto-via-roma-22-80076-lacco-ameno-na",
+    "name": "Gasparotto",
+    "address": "Via Roma 22, 80076 Lacco Ameno NA",
+    "city": "Lacco Ameno",
+    "category": "Ice Cream Shop",
+    "price": "$",
+    "fmgfRatings": 15,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Ice Cream Cones",
+      "Gelato",
+      "Dessert",
+      "Croissants",
+      "Ice Cream"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/gasparotto/5246296277778432",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Everything is GF so totally safe.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Gasparotto%2C+Via+Roma+22%2C+80076+Lacco+Ameno+NA",
+    "lat": 40.74415,
+    "lon": 13.879158,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "gluten-free-shop-via-domenico-goglia-22-80078-pozzuoli-na",
+    "name": "Gluten Free Shop",
+    "address": "Via Domenico Goglia 22, 80078 Pozzuoli NA",
+    "city": "Pozzuoli",
+    "category": "Grocery Store",
+    "price": "",
+    "fmgfRatings": 2,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Bread/Buns",
+      "Cakes",
+      "Pasta",
+      "Pastries"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/gluten-free-shop/6675186472845312",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Well stocked shop with packaged GF food.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Gluten+Free+Shop%2C+Via+Domenico+Goglia+22%2C+80078+Pozzuoli+NA",
+    "lat": 40.82563,
+    "lon": 14.120148,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "grom-marcianise-la-reggia-designer-outlet-s-p-336-ss-sannitica-81025-marcianise-ce",
+    "name": "GROM – Marcianise",
+    "address": "La Reggia Designer Outlet, S.P. 336, SS Sannitica, 81025 Marcianise CE",
+    "city": "Marcianise",
+    "category": "Ice Cream Shop",
+    "price": "",
+    "fmgfRatings": 1,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Ice Cream Cones",
+      "Gelato",
+      "Frozen Yogurt",
+      "Ice Cream"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/grom/5777185753661440",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=GROM+%E2%80%93+Marcianise%2C+La+Reggia+Designer+Outlet%2C+S.P.+336%2C+SS+Sannitica%2C+81025+Marcianise+CE",
+    "lat": 41.032214,
+    "lon": 14.3023,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "farino-senza-glutine-via-francesco-ricciardi-14-81100-caserta-ce",
+    "name": "Farinò Senza Glutine",
+    "address": "Via Francesco Ricciardi 14, 81100 Caserta CE",
+    "city": "Caserta",
+    "category": "Grocery Store",
+    "price": "$$",
+    "fmgfRatings": 3,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Bread/Buns",
+      "Sandwiches",
+      "Pies",
+      "Donuts",
+      "Pizza"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/farino-senza-glutine/6718548286504960",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Dedicated GF place also knowledgeable about other intolerances.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Farin%C3%B2+Senza+Glutine%2C+Via+Francesco+Ricciardi+14%2C+81100+Caserta+CE",
+    "lat": 41.07974,
+    "lon": 14.339516,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "farin-bakery-pasticceria-via-bologna-1-81033-casal-di-principe-ce",
+    "name": "Farinó Bakery & Pasticceria",
+    "address": "Via Bologna 1, 81033 Casal di Principe CE",
+    "city": "Casal di Principe",
+    "category": "Bakery",
+    "price": "$$",
+    "fmgfRatings": 1,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Sandwiches",
+      "Donuts",
+      "Bread/Buns",
+      "Pizza",
+      "Beer"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/farino-bakery-and-pasticceria/6679677031284736",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Fresh pastries, pizza, beer, pasta, cookies and snacks.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Farin%C3%B3+Bakery+%26+Pasticceria%2C+Via+Bologna+1%2C+81033+Casal+di+Principe+CE",
+    "lat": 41.01467,
+    "lon": 14.134774,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "celi-shop-tutto-il-gusto-senza-glutine-viale-europa-34-81025-marcianise-ce",
+    "name": "Celì Shop - Tutto il gusto senza glutine",
+    "address": "Viale Europa 34, 81025 Marcianise CE",
+    "city": "Marcianise",
+    "category": "Convenience Store",
+    "price": "",
+    "fmgfRatings": 1,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Donuts",
+      "Bread/Buns",
+      "Focaccia",
+      "Pizza",
+      "Beer"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/celi-shop/5142764606324736",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Cel%C3%AC+Shop+-+Tutto+il+gusto+senza+glutine%2C+Viale+Europa+34%2C+81025+Marcianise+CE",
+    "lat": 41.022926,
+    "lon": 14.298054,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "luise-laboratorio-artigianale-gluten-free-piazza-papa-giovanni-xxiii-81041-vitulazio-ce",
+    "name": "Luisè - Laboratorio Artigianale Gluten Free",
+    "address": "Piazza Papa Giovanni XXIII, 81041 Vitulazio CE",
+    "city": "Vitulazio",
+    "category": "Pastry Shop",
+    "price": "$$",
+    "fmgfRatings": 3,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Cakes",
+      "Sandwiches",
+      "Pies",
+      "Gelato",
+      "Bread/Buns"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/luise/6342435529949184",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Nice little pasticceria and gelateria.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Luis%C3%A8+-+Laboratorio+Artigianale+Gluten+Free%2C+Piazza+Papa+Giovanni+XXIII%2C+81041+Vitulazio+CE",
+    "lat": 41.155314,
+    "lon": 14.227516,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "arienzo-senza-glutine-via-andrea-guglielmini-7-84134-salerno-sa",
+    "name": "Arienzo Senza Glutine",
+    "address": "Via Andrea Guglielmini 7, 84134 Salerno SA",
+    "city": "Salerno",
+    "category": "Pastry Shop",
+    "price": "$",
+    "fmgfRatings": 9,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Bread/Buns",
+      "Cakes",
+      "Donuts",
+      "Pastries",
+      "Dessert"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/arienzo/5856566876438528",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Excellent doughnuts and spinach-ricotta savoury pastry.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Arienzo+Senza+Glutine%2C+Via+Andrea+Guglielmini+7%2C+84134+Salerno+SA",
+    "lat": 40.676004,
+    "lon": 14.765226,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "il-forno-senza-glutine-di-fabrizio-viale-italia-453-83100-avellino-av",
+    "name": "Il Forno Senza Glutine di Fabrizio",
+    "address": "Viale Italia 453, 83100 Avellino AV",
+    "city": "Avellino",
+    "category": "Bakery",
+    "price": "$$",
+    "fmgfRatings": 4,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Cakes",
+      "Bread/Buns",
+      "Pies",
+      "Donuts",
+      "Dessert"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/il-forno-senza-glutine-di-fabrizio/6498364547530752",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "A must-visit in the Avellino area.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Il+Forno+Senza+Glutine+di+Fabrizio%2C+Viale+Italia+453%2C+83100+Avellino+AV",
+    "lat": 40.919382,
+    "lon": 14.789428,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "celiafree-senza-glutine-market-via-pietro-del-pezzo-21-84127-salerno-sa",
+    "name": "Celiafree - senza glutine market",
+    "address": "Via Pietro del Pezzo 21, 84127 Salerno SA",
+    "city": "Salerno",
+    "category": "Health Food Store",
+    "price": "$",
+    "fmgfRatings": 9,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Bread/Buns",
+      "Cookies",
+      "Croissants",
+      "Pastries",
+      "Focaccia",
+      "Cakes"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/celiafree/6112458736009216",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Everything is gluten free.",
+    "safetyFeatures": [
+      "Dedicated GF"
+    ],
+    "tier": "dedicated",
+    "phone": "089 725402",
+    "website": "https://www.celiafree.it/",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Celiafree+-+senza+glutine+market%2C+Via+Pietro+del+Pezzo+21%2C+84127+Salerno+SA",
+    "lat": 40.678668,
+    "lon": 14.762432,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "pasticceria-salute-e-benessere-di-fulvio-russo-corso-giuseppe-garibaldi-115-84081-baronissi-sa",
+    "name": "Pasticceria Salute e Benessere di Fulvio Russo",
+    "address": "Corso Giuseppe Garibaldi 115, 84081 Baronissi SA",
+    "city": "Baronissi",
+    "category": "Pastry Shop",
+    "price": "",
+    "fmgfRatings": 2,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Bread/Buns",
+      "Waffles",
+      "Dessert",
+      "Muffins",
+      "Fries"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/fulvio-russo/5279096347426816",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "The best gluten free pastries I have eaten.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Pasticceria+Salute+e+Benessere+di+Fulvio+Russo%2C+Corso+Giuseppe+Garibaldi+115%2C+84081+Baronissi+SA",
+    "lat": 40.742204,
+    "lon": 14.780988,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "le-delizie-senza-glutine-via-san-gennaro-17-80075-panza-na",
+    "name": "Le Delizie senza glutine",
+    "address": "Via San Gennaro 17, 80075 Panza NA",
+    "city": "Panza",
+    "category": "Bakery",
+    "price": "$$",
+    "fmgfRatings": 5,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": true,
+    "gfMenuItems": [
+      "Bread/Buns",
+      "Dessert",
+      "Tiramisu",
+      "Muffins",
+      "Donuts"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/le-delizie/5020543814860800",
+    "listMembership": [
+      "dedicated-facilities"
+    ],
+    "featuredReview": "Homemade calzone, local sweets and packaged products.",
+    "safetyFeatures": [],
+    "tier": "dedicated",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Le+Delizie+senza+glutine%2C+Via+San+Gennaro+17%2C+80075+Panza+NA",
+    "lat": 40.69532,
+    "lon": 13.894044,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "o-munaciello-piazza-del-gesu-nuovo-26-80134-napoli-na",
+    "name": "O' Munaciello",
+    "address": "Piazza del Gesù Nuovo 26, 80134 Napoli NA",
+    "city": "Napoli",
+    "category": "Restaurant",
+    "price": "$$",
+    "fmgfRatings": 71,
+    "fmgfSafetyRatings": 21,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Tiramisu",
+      "Pasta",
+      "Beer",
+      "Dessert"
+    ],
+    "fmgfUrl": "https://www.findmeglutenfree.com/biz/o-munaciello/4919726413840384",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "Mixed reports: recent positive experience but a cross-contact warning also appears.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=O%27+Munaciello%2C+Piazza+del+Ges%C3%B9+Nuovo+26%2C+80134+Napoli+NA",
+    "lat": 40.84397,
+    "lon": 14.258002,
+    "coordApprox": true,
+    "note": "Ask explicitly for celiac protocol and separate prep."
+  },
+  {
+    "id": "gino-sorbillo-lievito-madre-al-mare-via-partenope-1-80121-napoli-na",
+    "name": "Gino Sorbillo Lievito Madre al Mare",
+    "address": "Via Partenope 1, 80121 Napoli NA",
+    "city": "Napoli",
+    "category": "Italian Restaurant",
+    "price": "$$",
+    "fmgfRatings": 30,
+    "fmgfSafetyRatings": 4,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Calzones",
+      "Dessert"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "GF menu available by QR code.",
+    "safetyFeatures": [
+      "GF menu; two ovens reported"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Gino+Sorbillo+Lievito+Madre+al+Mare%2C+Via+Partenope+1%2C+80121+Napoli+NA",
+    "lat": 40.847984,
+    "lon": 14.26051,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "pizzeria-vesi-via-san-biagio-dei-librai-115-80138-napoli",
+    "name": "Pizzeria Vesi",
+    "address": "Via San Biagio dei Librai 115, 80138 Napoli",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$",
+    "fmgfRatings": 102,
+    "fmgfSafetyRatings": 27,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Beer",
+      "Salad"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "Long review history, but current cross-contact setup should be verified.",
+    "safetyFeatures": [
+      "No GF menu"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Pizzeria+Vesi%2C+Via+San+Biagio+dei+Librai+115%2C+80138+Napoli",
+    "lat": 40.85954,
+    "lon": 14.26414,
+    "coordApprox": true,
+    "note": "Previous v4 downgraded this venue after a local report of one shared oven."
+  },
+  {
+    "id": "mascagni-pizzeria-vomero-napoli",
+    "name": "Mascagni Pizzeria",
+    "address": "Vomero, Napoli",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "",
+    "fmgfRatings": 0,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "Local celiac recommendation.",
+    "safetyFeatures": [
+      "Separate wood-fired GF oven reported"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Mascagni+Pizzeria%2C+Vomero%2C+Napoli",
+    "lat": 40.845752,
+    "lon": 14.276834,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "ciro-cascella-3-0-napoli",
+    "name": "Ciro Cascella 3.0",
+    "address": "Napoli",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "",
+    "fmgfRatings": 0,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "",
+    "safetyFeatures": [
+      "Separate GF preparation reported"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Ciro+Cascella+3.0%2C+Napoli",
+    "lat": 40.851368,
+    "lon": 14.276702,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "bellillo-a-taste-of-napoli-piazza-municipio-area-80133-napoli",
+    "name": "BELLILLO - A Taste of Napoli",
+    "address": "Piazza Municipio area, 80133 Napoli",
+    "city": "Napoli",
+    "category": "Restaurant",
+    "price": "",
+    "fmgfRatings": 0,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Pasta"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "",
+    "safetyFeatures": [
+      "AIC / GF options reported"
+    ],
+    "tier": "high",
+    "phone": "081 1889 3799",
+    "website": "https://www.bellillo.com/",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=BELLILLO+-+A+Taste+of+Napoli%2C+Piazza+Municipio+area%2C+80133+Napoli",
+    "lat": 40.856966,
+    "lon": 14.262886,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "pizzeria-trianon-via-pietro-colletta-44-80139-napoli-na",
+    "name": "Pizzeria Trianon",
+    "address": "Via Pietro Colletta 44, 80139 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$",
+    "fmgfRatings": 14,
+    "fmgfSafetyRatings": 9,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "Favourite GF pizza for one reviewer.",
+    "safetyFeatures": [
+      "No GF menu"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Pizzeria+Trianon%2C+Via+Pietro+Colletta+44%2C+80139+Napoli+NA",
+    "lat": 40.856048,
+    "lon": 14.27272,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "50-kalo-piazza-sannazaro-201-c-80122-napoli-na",
+    "name": "50 Kalò",
+    "address": "Piazza Sannazaro 201/C, 80122 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "",
+    "fmgfRatings": 0,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "",
+    "safetyFeatures": [
+      "Cross-contact risk: verify before ordering"
+    ],
+    "tier": "unknown",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=50+Kal%C3%B2%2C+Piazza+Sannazaro+201%2FC%2C+80122+Napoli+NA",
+    "lat": 40.843034,
+    "lon": 14.273732,
+    "coordApprox": true,
+    "note": "Previous v4 marked it as not recommended for a celiac without current confirmation."
+  },
+  {
+    "id": "salerno-centro-pizzeria-gourmet-via-roma-200-84121-salerno-sa",
+    "name": "Salerno Centro Pizzeria Gourmet",
+    "address": "Via Roma 200, 84121 Salerno SA",
+    "city": "Salerno",
+    "category": "Pizza Restaurant",
+    "price": "$$",
+    "fmgfRatings": 56,
+    "fmgfSafetyRatings": 14,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Pizza",
+      "Pasta",
+      "Beer",
+      "Dessert",
+      "Fries"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "Staff are reported well versed in celiac issues.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Salerno+Centro+Pizzeria+Gourmet%2C+Via+Roma+200%2C+84121+Salerno+SA",
+    "lat": 40.675212,
+    "lon": 14.750178,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "10-diego-vitagliano-pizzeria-bagnoli-via-nuova-agnano-1-80125-napoli-na",
+    "name": "10 Diego Vitagliano Pizzeria – Bagnoli",
+    "address": "Via Nuova Agnano 1, 80125 Napoli NA",
+    "city": "Napoli",
+    "category": "Pizza Restaurant",
+    "price": "$$",
+    "fmgfRatings": 9,
+    "fmgfSafetyRatings": 0,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Beer",
+      "Pizza",
+      "Dessert",
+      "Fries"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "Dedicated GF seating area can be requested.",
+    "safetyFeatures": [
+      "GF menu; dedicated area reported"
+    ],
+    "tier": "high",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=10+Diego+Vitagliano+Pizzeria+%E2%80%93+Bagnoli%2C+Via+Nuova+Agnano+1%2C+80125+Napoli+NA",
+    "lat": 40.859702,
+    "lon": 14.27338,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "gelateria-scimmia-factory-piazzetta-nilo-4-80134-napoli-na",
+    "name": "Gelateria Scimmia Factory",
+    "address": "Piazzetta Nilo 4, 80134 Napoli NA",
+    "city": "Napoli",
+    "category": "Ice Cream Shop",
+    "price": "$",
+    "fmgfRatings": 13,
+    "fmgfSafetyRatings": 3,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Ice Cream",
+      "Ice Cream Cones",
+      "Dessert",
+      "Gelato"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "GF cones available.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Gelateria+Scimmia+Factory%2C+Piazzetta+Nilo+4%2C+80134+Napoli+NA",
+    "lat": 40.859252,
+    "lon": 14.27668,
+    "coordApprox": true,
+    "note": ""
+  },
+  {
+    "id": "zero-healthy-bar-specialty-coffee-via-giuseppe-verdi-8-80132-napoli-na",
+    "name": "Zero - Healthy Bar & Specialty Coffee",
+    "address": "Via Giuseppe Verdi 8, 80132 Napoli NA",
+    "city": "Napoli",
+    "category": "Brunch Restaurant",
+    "price": "$",
+    "fmgfRatings": 9,
+    "fmgfSafetyRatings": 3,
+    "fmgfTasteAvg": null,
+    "fmgfSafetyAvg": null,
+    "dedicated": false,
+    "gfMenuItems": [
+      "Breakfast Sandwiches",
+      "Acai Bowls",
+      "Pancakes",
+      "Avocado Toast",
+      "Bread/Buns"
+    ],
+    "fmgfUrl": "",
+    "listMembership": [
+      "existing-v4"
+    ],
+    "featuredReview": "Caters to people with food allergies.",
+    "safetyFeatures": [
+      "GF menu"
+    ],
+    "tier": "medium",
+    "phone": "",
+    "website": "",
+    "googleMaps": "https://www.google.com/maps/search/?api=1&query=Zero+-+Healthy+Bar+%26+Specialty+Coffee%2C+Via+Giuseppe+Verdi+8%2C+80132+Napoli+NA",
+    "lat": 40.845752,
+    "lon": 14.26304,
+    "coordApprox": true,
+    "note": ""
+  }
 ];
