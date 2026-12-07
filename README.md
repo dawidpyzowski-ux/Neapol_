@@ -1,0 +1,16 @@
+# Neapol 11–16.12.2026 – aplikacja na iPhone (PWA) – wersja 4
+
+## WAŻNE – aktualizacja repozytorium (naprawa mapy)
+1. W repozytorium na GitHubie **usuń stare pliki** (albo załóż nowe repozytorium) – zwłaszcza stary folder `vendor`.
+2. **Add file → Upload files** → przeciągnij WSZYSTKIE pliki z tego folderu:
+   `index.html, app.js, data.js, places.js, style.css, sw.js, manifest.json, leaflet.js, leaflet.css, .nojekyll, README.md` + folder `icons`.
+   Plik `.nojekyll` jest ukryty – na Macu pokaż go skrótem Cmd+Shift+. (kropka). Jeśli go nie wgrasz, aplikacja i tak zadziała.
+3. **Commit changes**, odczekaj 1–2 min.
+4. Sprawdź w przeglądarce: `https://TWOJ-LOGIN.github.io/neapol/leaflet.js` – musi wyświetlić kod (nie błąd 404).
+5. Na iPhonie: zamknij aplikację i otwórz ponownie (czasem 2×). Na dole zakładki „Więcej” powinno być: „Wersja aplikacji: v4”.
+   Jeśli nadal stara wersja: Ustawienia → Safari → Zaawansowane → Dane witryn → usuń github.io, potem dodaj aplikację ponownie do ekranu początkowego.
+
+## Co nowego w v4
+- Naprawione mapy: biblioteka map w głównym folderze + automatyczne pobranie z CDN, gdy plik lokalny nie działa; zapasowy podkład mapy.
+- 🌾 Bez glutenu: 27 miejsc (6× 100% GF, 10× osobny piec / kuchnia), filtry wg poziomu bezpieczeństwa i dzielnicy, lista miejsc do unikania.
+- 🍕 Jedzenie → „Kultowe miejsca”: 20 legendarnych adresów (TasteAtlas, 50 Top Pizza, Gambero Rosso), z oznaczeniem, czy żona też zje.
