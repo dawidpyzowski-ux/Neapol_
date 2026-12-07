@@ -94,3 +94,6 @@ ul.tips{margin:0;padding-left:18px}ul.tips li{font-size:13.5px;line-height:1.45;
 .fmrow.quote{font-style:italic;color:#444}
 .pin.auto{border-style:dashed;opacity:.9}
 #geostatus a{color:var(--blue)}
+.gmbox{margin-top:8px;background:#F1F5FE;border:1px solid #D6E2FB;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.4}
+.gmbox.muted{background:#F6F6F6;border-color:#E5E5E5;color:#888;font-size:12px}
+.gmbox .gmst{font-weight:700;color:#B06000}.gmbox a{color:var(--blue)}.gmbox .small{font-size:11px;color:#7a4b00}

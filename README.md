@@ -1,4 +1,4 @@
-# Neapol 11–16.12.2026 – aplikacja na iPhone (PWA) – wersja 8
+# Neapol 11–16.12.2026 – aplikacja na iPhone (PWA) – wersja 9
 
 ## WAŻNE – aktualizacja repozytorium (naprawa mapy)
 1. W repozytorium na GitHubie **usuń stare pliki** (albo załóż nowe repozytorium) – zwłaszcza stary folder `vendor`.
@@ -7,7 +7,7 @@
    Plik `.nojekyll` jest ukryty – na Macu pokaż go skrótem Cmd+Shift+. (kropka). Jeśli go nie wgrasz, aplikacja i tak zadziała.
 3. **Commit changes**, odczekaj 1–2 min.
 4. Sprawdź w przeglądarce: `https://TWOJ-LOGIN.github.io/neapol/leaflet.js` – musi wyświetlić kod (nie błąd 404).
-5. Na iPhonie: zamknij aplikację i otwórz ponownie (czasem 2×). Na dole zakładki „Więcej” powinno być: „Wersja aplikacji: v8”.
+5. Na iPhonie: zamknij aplikację i otwórz ponownie (czasem 2×). Na dole zakładki „Więcej” powinno być: „Wersja aplikacji: v9”.
    Jeśli nadal stara wersja: Ustawienia → Safari → Zaawansowane → Dane witryn → usuń github.io, potem dodaj aplikację ponownie do ekranu początkowego.
 
 ## Co nowego w v7
@@ -27,3 +27,15 @@
 
 ### Co nowego w v8
 - Wszystkie lokale bezglutenowe na mapie: 54 z ustalonymi współrzędnymi, pozostałe są lokalizowane automatycznie z adresu przy pierwszym uruchomieniu (ok. 1,5 min, raz; wynik zapisuje się w telefonie). Pinezki ustalone z adresu mają przerywaną obwódkę.
+
+### Co nowego w v9 – oceny z Google Maps
+Przy każdym lokalu bezglutenowym: średnia ocena Google, liczba ocen, status (np. zamknięty na stałe), link do karty Google Maps; sortowanie po ocenie i liczbie ocen. Dodatkowo dokładne pinezki z Google.
+
+**Jak uzyskać klucz Google API (ok. 10 min, jednorazowo):**
+1. Wejdź na https://console.cloud.google.com/ → utwórz projekt (np. „Neapol”).
+2. Billing → podepnij kartę (wymagane przez Google; przy ok. 120 zapytaniach mieścisz się w darmowym limicie miesięcznym).
+3. APIs & Services → Library → włącz **Maps JavaScript API** oraz **Places API (New)**.
+4. APIs & Services → Credentials → Create credentials → API key.
+5. Edytuj klucz → Application restrictions: **Websites** → dodaj `https://TWOJ-LOGIN.github.io/*`; API restrictions: tylko te dwa API.
+6. W aplikacji: Więcej → „Oceny z Google Maps” → wklej klucz → „Zapisz i pobierz oceny” (ok. 1 min).
+Klucz zapisuje się tylko w telefonie. Oceny zapisują się w pamięci – później działają bez internetu.
