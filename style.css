@@ -95,3 +95,6 @@ ul.tips{margin:0;padding-left:18px}ul.tips li{font-size:13.5px;line-height:1.45;
 .gfstatus.gfunknown{background:#EEF1F6;color:#555}
 .pin.top{background:#7F7F7F!important;font-size:11px}
 .seg button{font-size:12px;line-height:1.2}
+
+/* v13: ratings from the complete FMGF/Google dataset */
+.tag.fm{background:#F0EAF7;color:#5B3C78}

@@ -1,0 +1,23 @@
+{
+  "count": 122,
+  "fmgf": 113,
+  "curated": 27,
+  "dedicated": 24,
+  "separateKitchen": 10,
+  "options": 88,
+  "areas": {
+    "campania": 45,
+    "centrum": 31,
+    "chiaia": 6,
+    "lungomare": 10,
+    "paestum": 1,
+    "pompeje": 8,
+    "salerno": 4,
+    "toledo": 11,
+    "vomero": 6
+  },
+  "unmatchedGoogleOnly": [
+    "scimmia",
+    "vitabagnoli"
+  ]
+}
