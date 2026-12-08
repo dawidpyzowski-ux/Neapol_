@@ -98,3 +98,19 @@ ul.tips{margin:0;padding-left:18px}ul.tips li{font-size:13.5px;line-height:1.45;
 
 /* v13: ratings from the complete FMGF/Google dataset */
 .tag.fm{background:#F0EAF7;color:#5B3C78}
+
+
+/* v14: sortowanie lokali GF i wyszukiwanie w pobliżu */
+.gf-tools{background:#fff;border-radius:14px;padding:12px;margin:0 0 10px;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field>span{font-size:11px;text-transform:uppercase;letter-spacing:.3px;color:var(--muted);font-weight:700}
+.field select{width:100%;min-height:40px;border:1px solid #CBD3DF;border-radius:10px;background:#fff;color:#111;padding:8px 34px 8px 10px;font:inherit;font-size:14px}
+.field select:disabled{background:#F2F4F7;color:#8A9099}
+.nearby-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid #E5E7EB}
+.nearby-head>div{min-width:0}.nearby-head b{display:block;color:var(--navy);font-size:14px}.nearby-head span{display:block;color:var(--muted);font-size:12px;line-height:1.35;margin-top:2px}
+.btn.locate{flex:0 0 auto;max-width:46%;line-height:1.2;padding:8px 10px}.btn.locate:disabled{opacity:.55}
+.nearby-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:10px}
+.clear-loc{min-height:40px;border:0;border-radius:10px;background:#E8EDF5;color:var(--navy);font-weight:600;padding:7px 10px}
+.nearby-result{margin-top:8px;padding:7px 9px;border-radius:9px;background:#EEF7EA;color:#2d4a19;font-size:12.5px}
+.geo-error{margin-top:8px;padding:8px 9px;border-radius:9px;background:#FFF4E5;color:#7a4b00;font-size:12.5px;line-height:1.4}
+.tag.distance{background:#E1EFFF;color:#095AAE}.pin.me{background:#1473E6!important;border-width:3px;font-size:10px;box-shadow:0 0 0 5px rgba(20,115,230,.22),0 1px 4px rgba(0,0,0,.4)}
+@media(max-width:420px){.nearby-head{align-items:flex-start;flex-direction:column}.btn.locate{max-width:none;width:100%}.nearby-controls{grid-template-columns:1fr}.clear-loc{width:100%}}

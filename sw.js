@@ -1,8 +1,8 @@
 // Podnieś VERSION po każdej zmianie plików (np. napoli-v5), aby iPhone pobrał nową wersję.
-const VERSION='napoli-v13-122';
+const VERSION='napoli-v14-nearby-sort';
 const TILE_CACHE='tiles-v5';
 const MAX_TILES=1500;
-const CORE=['./','./index.html','./style.css?v=13-122','./app.js?v=13-122','./data.js','./places.js?v=13-122','./leaflet.js?v=12-map-fix','./leaflet.css?v=12-map-fix','./manifest.json?v=10','./gm-export.js?v=2','./gm-import.js?v=10','./icons/neapol-icon-180-v10.png','./icons/neapol-icon-192-v10.png','./icons/neapol-icon-512-v10.png'];
+const CORE=['./','./index.html','./style.css?v=14-nearby-sort','./app.js?v=14-nearby-sort','./data.js','./places.js?v=13-122','./leaflet.js?v=12-map-fix','./leaflet.css?v=12-map-fix','./manifest.json?v=10','./gm-export.js?v=2','./gm-import.js?v=10','./icons/neapol-icon-180-v10.png','./icons/neapol-icon-192-v10.png','./icons/neapol-icon-512-v10.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   // każdy plik osobno – brak jednego pliku nie psuje instalacji
