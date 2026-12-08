@@ -20,19 +20,22 @@ const store=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||de
 /* =========================================================
    MAPY – ładowanie biblioteki z zapasem (lokalnie → CDN)
    ========================================================= */
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error(src));document.head.appendChild(s);setTimeout(()=>rej(new Error('timeout '+src)),8000);});}
-function loadCss(href){const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l);}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');let done=false;const finish=(ok,err)=>{if(done)return;done=true;clearTimeout(timer);ok?res():rej(err)};s.src=src;s.async=true;s.onload=()=>finish(true);s.onerror=()=>finish(false,new Error(src));document.head.appendChild(s);const timer=setTimeout(()=>finish(false,new Error('timeout '+src)),8000);});}
+function loadCss(href){if(document.querySelector(`link[href="${href}"]`))return;const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l);}
 const leafletReady=(async()=>{
   if(window.L&&window.L.map) return true;
-  const cdns=[['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'],
+  // Najpierw ponawiamy bibliotekę dołączoną do paczki. CDN-y są dopiero zapasem.
+  const cdns=[['leaflet.js?v=12-map-fix','leaflet.css?v=12-map-fix'],
+              ['https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js','https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css'],
               ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js','https://unpkg.com/leaflet@1.9.4/dist/leaflet.css']];
   for(const [js,css] of cdns){ try{ loadCss(css); await loadScript(js); if(window.L&&window.L.map) return true; }catch(e){} }
   throw new Error('Leaflet niedostępny');
 })();
 
 const TILES=[
-  {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',opt:{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}},
-  {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'© OpenStreetMap'}}
+  // Bezpłatne podkłady bez klucza API. Usunięto CARTO, które zwracało kafelki „API KEY REQUIRED”.
+  {url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,subdomains:'abc',attribution:'© OpenStreetMap contributors'}},
+  {url:'https://tile.openstreetmap.fr/hot/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'© OpenStreetMap contributors, Tiles style by HOT'}}
 ];
 function destroyMaps(){ while(maps.length){const m=maps.pop(); try{m._ro&&m._ro.disconnect(); clearInterval(m._iv); m.remove();}catch(e){}} }
 function mapHTML(id,big){return `<div class="mapwrap ${big?'big':''}" id="${id}wrap"><div class="map" id="${id}"></div><div class="maperr">⏳ Ładowanie mapy…</div><button class="mapbtn" data-refresh>⟳ Odśwież</button></div>`;}
@@ -59,7 +62,12 @@ function makeMap(id,points,opts){
     };
     setLayer(0);
     const pts=[];
-    points.forEach(p=>{ if(p.lat==null) return; pts.push([p.lat,p.lng]); L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${p.cls}">${p.label}</div>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]})}).addTo(m).bindPopup(p.popup); });
+    points.forEach(p=>{
+      const lat=Number(p.lat),lng=Number(p.lng);
+      if(!Number.isFinite(lat)||!Number.isFinite(lng)) return;
+      pts.push([lat,lng]);
+      L.marker([lat,lng],{icon:L.divIcon({className:'trip-div-icon',html:`<div class="pin ${esc(p.cls||'')}">${esc(p.label)}</div>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]})}).addTo(m).bindPopup(p.popup);
+    });
     if(opts.line&&pts.length>1) L.polyline(pts,{color:'#1F3864',weight:2,opacity:.5,dashArray:'4 6'}).addTo(m);
     const fit=()=>{ try{ m.invalidateSize({pan:false}); if(pts.length>1) m.fitBounds(L.latLngBounds(pts).pad(0.15),{maxZoom:16,animate:false}); else if(pts.length) m.setView(pts[0],15); else m.setView([HOME.lat,HOME.lng],14);}catch(e){} };
     m._fit=fit; fit();
@@ -282,7 +290,7 @@ function renderMore(){
    <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
    ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
    `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
-   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v11 · TOP 20 Google + status GF · jeśli coś wygląda staro, zamknij i otwórz aplikację ponownie.</p>`;
+   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v12 · naprawa map i okrągłych znaczników · TOP 20 Google + status GF.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
 }
 
