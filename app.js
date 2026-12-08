@@ -2,6 +2,7 @@
 const view=document.getElementById('view'), tabs=document.getElementById('dayTabs');
 let page='plan', dayIdx=0, foodCat=localStorage.getItem('foodCat')||'all', foodMode=localStorage.getItem('foodMode')||'hits', gfLvl='all', gfArea='all';
 let gfSort=localStorage.getItem('gfSort')||'default', gfRadius=localStorage.getItem('gfRadius')||'2';
+let gfPlaceType=localStorage.getItem('gfPlaceType')||'all', gfFoodTag=localStorage.getItem('gfFoodTag')||'all';
 let gfGeo=null, gfGeoLoading=false, gfGeoError='';
 const maps=[];
 const todayISO=new Date().toLocaleDateString('sv-SE');
@@ -65,6 +66,105 @@ function sortGfRows(rows,mode){
     return c||a.index-b.index;
   });
   return out;
+}
+
+/* ---------- Typ lokalu, oferta i „z czego słynie” ---------- */
+const GF_PLACE_TYPES=[
+  ['all','Wszystkie rodzaje'],['pizzeria','Pizzeria'],['restaurant','Restauracja / trattoria'],
+  ['cafe','Kawiarnia / brunch'],['pastry','Cukiernia / desery'],['bakery','Piekarnia'],
+  ['gelato','Lodziarnia'],['street','Street food / na wynos'],['bar','Bar / pub'],
+  ['store','Sklep GF'],['healthy','Healthy / vegan / bowl'],['lodging','Nocleg z opcją GF'],['other','Inne']
+];
+const GF_FOOD_TAGS=[
+  ['all','Wszystko'],['pizza','Pizza GF'],['pasta','Makaron / risotto'],['sweets','Słodkie / wypieki'],
+  ['gelato','Lody'],['bread','Pieczywo / focaccia'],['fried','Fritti / smażone'],['coffee','Kawa'],
+  ['beer','Piwo GF'],['breakfast','Śniadanie / brunch'],['seafood','Owoce morza'],
+  ['sandwiches','Kanapki / burgery'],['healthy','Bowle / sałatki']
+];
+const fold=s=>String(s||'').toLocaleLowerCase('pl').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function gfPlaceTypes(g){
+  const x=fold([g.t,g.n].join(' ')),out=[],add=k=>{if(!out.includes(k))out.push(k)};
+  if(/pizza|pizzeria/.test(x)) add('pizzeria');
+  if(/restaurant|restaurac|ristorante|trattoria|osteria|bistrot|mediterranean|italian|seafood/.test(x)) add('restaurant');
+  if(/cafe|caffe|coffee|espresso|brunch/.test(x)) add('cafe');
+  if(/cukier|confectionery|pastry|pasticceria|dessert|cake shop|dolci/.test(x)) add('pastry');
+  if(/piekarn|bakery|\bforno\b|laboratorio/.test(x)) add('bakery');
+  if(/gelat|ice cream|lodziarn|\blody\b/.test(x)) add('gelato');
+  if(/rosticceria|takeout|street food|sandwich shop|friggitoria/.test(x)) add('street');
+  if(/\bbar\b|pub|wine bar|cocktail/.test(x)) add('bar');
+  if(/grocery|convenience|health food store|gluten free shop|celi shop|market/.test(x)||fold(g.t).trim()==='store') add('store');
+  if(/health food restaurant|vegan|brunch|acai|rice bowl|poke|healthy/.test(x)) add('healthy');
+  if(/hotel|bed & breakfast/.test(x)) add('lodging');
+  return out.length?out:['other'];
+}
+function gfFoodTags(g){
+  const x=fold([g.t,g.n,g.d].join(' ')),out=[],add=k=>{if(!out.includes(k))out.push(k)};
+  if(/pizza|calzone/.test(x)) add('pizza');
+  if(/pasta|makaron|gnocchi|ravioli|lasagn|risotto|noodles/.test(x)) add('pasta');
+  if(/dessert|cake|tiramisu|croissant|donut|cookie|biscuit|pastr|sfogliat|baba|pastiera|zeppol|graffa|cannoli|cupcake|tart|crepe|pancake|waffle|ciast|slodk/.test(x)) add('sweets');
+  if(/gelat|ice cream|frozen yogurt|\blody\b/.test(x)) add('gelato');
+  if(/bread|bun|focaccia|pieczyw|chleb|toast/.test(x)) add('bread');
+  if(/fries|frit|arancini|crocc|croquett|calamari|fish & chips/.test(x)) add('fried');
+  if(/coffee|espresso|cafe|caffe|kawa/.test(x)) add('coffee');
+  if(/beer|piwo/.test(x)) add('beer');
+  if(/breakfast|croissant|pancake|waffle|french toast|brunch|sniadan/.test(x)) add('breakfast');
+  if(/seafood|calamari|\bfish\b|owocami morza|pesce/.test(x)) add('seafood');
+  if(/sandwich|panini|burger|hot dog/.test(x)) add('sandwiches');
+  if(/salad|acai|rice bowl|poke|vegan|healthy/.test(x)) add('healthy');
+  return out;
+}
+const GF_KNOWN_FOR={
+  zzg:'domowy chleb i makaron, neapolitańskie fritti, parmigiana oraz makarony z owocami morza',
+  leo:'sfogliatella riccia i frolla, babà, pastiera, pizzette, crocchè, panini i pieczywo na wynos',
+  infante:'słodkie i słone wypieki, mała pizza, ciasta oraz lody',
+  siani:'pieczywo i bezglutenowe słodkości',gaiangos:'torty, ciasta i wypieki',
+  arienzo:'pączki GF, słone wypieki ze szpinakiem i ricottą oraz pieczywo na wynos',
+  antonio:'klasyczna pizza neapolitańska GF z osobnego pieca',
+  vitagliano:'nowoczesna pizza z wysokim rantem oraz pełne menu przygotowywane w osobnym boxie GF',
+  veraci:'pizza, pizza fritta, calzone, fritti, makarony i piwo GF',
+  mascagni:'pizza z pieca opalanego drewnem, fritti, makarony i pastiera GF',
+  mamaeat:'crocchè maxi, rotoloni, domowy chleb oraz pełne menu bez glutenu i laktozy',
+  cascella:'pizza oraz fritti GF: arancino, crocchè i frittatine',
+  marem:'duże pizze i calzone GF z widokiem na Zatokę Neapolitańską',
+  bellillo:'pizza, makaron, arancini, tiramisù i piwo GF',
+  munaciello:'pizza GF z własnego ciasta i osobnego pieca',vesi:'pizza i fritto GF',
+  leocroce:'zapakowane wypieki GF z laboratorium Leopoldo',
+  rossopomodoro:'pizza neapolitańska GF w centralnej lokalizacji',
+  grom:'lody oraz bezglutenowe wafelki',gelatosita:'lody z naturalnie bezglutenowych składników',
+  suisse:'pizza, makaron, lasagne i desery GF przy wejściu do Pompejów',
+  varnelli:'pizza i makarony GF',ventuno:'pizza GF, makaron i tiramisù',
+  alleria:'wysoko oceniana pizza GF przygotowywana w wydzielonej przestrzeni',
+  peppino:'domowy makaron i chleb GF oraz szeroka karta AIC',
+  oasi:'pizza, makaron, desery i piwo GF w pobliżu świątyń Paestum',
+  salerno:'pizza i fritto GF blisko trasy Luci d’Artista',
+  scimmia:'gelato i desery lodowe',vitabagnoli:'pizza GF w lokalu Diego Vitagliano w Bagnoli',
+  fm013184:'kuchnia neapolitańska w formule trattorii i pizzerii',
+  fm808640:'wino i oferta baru',fm468224:'wyroby cukiernicze i desery',
+  fm798016:'nocleg ze zgłaszaną opcją bezglutenową'
+};
+const GF_MENU_PL={
+  'pasta':'makaron','bread/buns':'pieczywo i bułki','dessert':'desery','salad':'sałatki','cakes':'ciasta',
+  'croissants':'rogaliki','breakfast sandwiches':'kanapki śniadaniowe','pancakes':'pancakes','acai bowls':'bowle açai',
+  'avocado toast':'tost z awokado','pizza':'pizza','beer':'piwo GF','tiramisu':'tiramisù','croquettes':'crocchè',
+  'rice bowls':'bowle ryżowe','poke':'poke','risotto':'risotto','calamari':'kalmary','arancini':'arancini',
+  'crepes':'naleśniki','cookies':'ciastka','muffins':'muffiny','biscuits':'herbatniki','tarts':'tarty',
+  'pastries':'wypieki','ice cream':'lody','ice cream cones':'wafelki do lodów','gelato':'lody','donuts':'pączki',
+  'cupcakes':'babeczki','waffles':'gofry','sandwiches':'kanapki','pies':'tarty','fish & chips':'fish & chips',
+  'fries':'frytki','seafood':'owoce morza','focaccia':'focaccia','frozen yogurt':'mrożony jogurt',
+  'cocktails':'koktajle','calzones':'calzone','lasagna':'lasagne','gnocchi':'gnocchi','ravioli':'ravioli',
+  'burgers':'burgery','veggie burgers':'burgery warzywne','hot dogs':'hot dogi','steak':'steki','bruschetta':'bruschetta',
+  'noodles':'makaron','cannoli':'cannoli','omelets':'omlety','eggplant parmesan':'parmigiana z bakłażana',
+  'beer (gluten-reduced)':'piwo o obniżonej zawartości glutenu','cheesecake':'sernik','french toast':'tosty francuskie','toast':'tosty'
+};
+function gfKnownFor(g){
+  if(GF_KNOWN_FOR[g.id]) return GF_KNOWN_FOR[g.id];
+  const m=/Zgłaszane pozycje GF:\s*([^.]*)/i.exec(g.d||'');
+  if(m){
+    const items=m[1].replace(/\s*& more\s*$/i,'').split(',').map(x=>x.trim()).filter(Boolean).slice(0,5)
+      .map(x=>GF_MENU_PL[fold(x)]||x).filter((x,i,a)=>a.indexOf(x)===i);
+    if(items.length) return `w zapisanych danych Find Me Gluten Free wskazano: ${items.join(', ')}`;
+  }
+  return `brak konkretnego hitu w zapisanych danych; profil miejsca: ${g.t}`;
 }
 
 /* =========================================================
@@ -249,12 +349,16 @@ function renderGF(){
   ];
   if(!sortOptions.some(([k])=>k===gfSort)) gfSort='default';
   if(!['all','0.5','1','2','5','10','25'].includes(gfRadius)) gfRadius='2';
+  if(!GF_PLACE_TYPES.some(([k])=>k===gfPlaceType)) gfPlaceType='all';
+  if(!GF_FOOD_TAGS.some(([k])=>k===gfFoodTag)) gfFoodTag='all';
   const hasGeo=!!(gfGeo&&[gfGeo.lat,gfGeo.lng].every(Number.isFinite));
   if(gfSort==='distance'&&!hasGeo&&!gfGeoLoading){gfSort='default';localStorage.setItem('gfSort',gfSort);}
   const filtered=GF.map((g,index)=>{
     const r=gmFor(g,gmAll), point={lat:r&&numOrNull(r.lat)!=null?Number(r.lat):g.lat,lng:r&&numOrNull(r.lng)!=null?Number(r.lng):g.lng};
-    return {g,r,index,point,dist:hasGeo?distanceKm(gfGeo,point):null};
-  }).filter(x=>(gfLvl==='all'||x.g.lvl===gfLvl)&&(gfArea==='all'||x.g.area===gfArea));
+    const placeTypes=gfPlaceTypes(g),foodTags=gfFoodTags(g);
+    return {g,r,index,point,placeTypes,foodTags,knownFor:gfKnownFor(g),dist:hasGeo?distanceKm(gfGeo,point):null};
+  }).filter(x=>(gfLvl==='all'||x.g.lvl===gfLvl)&&(gfArea==='all'||x.g.area===gfArea)
+    &&(gfPlaceType==='all'||x.placeTypes.includes(gfPlaceType))&&(gfFoodTag==='all'||x.foodTags.includes(gfFoodTag)));
   const within=hasGeo&&gfRadius!=='all'?filtered.filter(x=>x.dist!=null&&x.dist<=Number(gfRadius)):filtered;
   const cardData=sortGfRows(within,gfSort==='distance'&&!hasGeo?'default':gfSort);
   const areas=['all',...new Set(GF.map(g=>g.area))];
@@ -265,6 +369,11 @@ function renderGF(){
     <div class="cats">${areas.map(a=>`<button data-a="${a}" class="${gfArea===a?'active':''}">📍 ${esc(AREA[a]||a)}</button>`).join('')}</div>
     <div class="gf-tools">
      <label class="field"><span>Sortuj lokale</span><select id="gfSort">${sortOptions.map(([k,n])=>`<option value="${k}" ${gfSort===k?'selected':''} ${k==='distance'&&!hasGeo?'disabled':''}>${esc(n)}</option>`).join('')}</select></label>
+     <div class="gf-filter-grid">
+      <label class="field"><span>Rodzaj miejsca</span><select id="gfPlaceType">${GF_PLACE_TYPES.map(([k,n])=>`<option value="${k}" ${gfPlaceType===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+      <label class="field"><span>Na co mamy ochotę?</span><select id="gfFoodTag">${GF_FOOD_TAGS.map(([k,n])=>`<option value="${k}" ${gfFoodTag===k?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+     </div>
+     <div class="filter-note">Filtry rodzaju i jedzenia działają łącznie z poziomem GF, obszarem, sortowaniem i promieniem. Wyróżniki lokali pochodzą z istniejącego researchu i pozycji menu zgłaszanych w FMGF; zapisany eksport Google zawiera oceny i liczbę opinii, ale nie treść recenzji.</div>
      <div class="nearby-head"><div><b>📍 Restauracje obok mnie</b><span>${gfGeoLoading?'Ustalam Twoją pozycję…':(hasGeo?`Pozycja znaleziona z dokładnością ok. ${Math.round(gfGeo.accuracy||0)} m.`:'Lokalizacja nie jest zapisywana i służy tylko do obliczenia odległości.')}</span></div><button class="btn locate" data-locate ${gfGeoLoading?'disabled':''}>${gfGeoLoading?'⏳ Szukam…':(hasGeo?'⟳ Odśwież pozycję':'◎ Pokaż moją lokalizację')}</button></div>
      ${gfGeoError?`<div class="geo-error">⚠️ ${esc(gfGeoError)}</div>`:''}
      <div class="nearby-controls"><label class="field"><span>Pokaż w promieniu</span><select id="gfRadius" ${hasGeo?'':'disabled'}>${[['0.5','500 m'],['1','1 km'],['2','2 km'],['5','5 km'],['10','10 km'],['25','25 km'],['all','Bez limitu']].map(([k,n])=>`<option value="${k}" ${gfRadius===k?'selected':''}>${n}</option>`).join('')}</select></label>${hasGeo?'<button class="clear-loc" data-clear-loc>Wyłącz lokalizację</button>':''}</div>
@@ -272,11 +381,12 @@ function renderGF(){
     </div>
     ${mapHTML('gfmap',false)}
     ${cardData.length?'':'<div class="ac-row">Brak miejsc dla wybranych filtrów lub promienia. Zwiększ promień albo wybierz „Bez limitu”.</div>'}
-    ${cardData.map(({g,r,dist})=>`<div class="gfcard ${st[g.id]?'done':''}">
+    ${cardData.map(({g,r,dist,knownFor})=>`<div class="gfcard ${st[g.id]?'done':''}">
       <div class="hd"><input type="checkbox" data-id="${g.id}" ${st[g.id]?'checked':''} aria-label="Byliśmy">
        <div style="flex:1;min-width:0"><div class="title">${esc(g.n)}</div><div class="place">${esc(g.t)} · 📍 ${esc(g.a)}</div>
        <div class="tags"><span class="tag lvl-${g.lvl}">${LVL[g.lvl]}</span>${dist!=null?`<span class="tag distance">◎ ${fmtDistance(dist)}</span>`:''}${g.when?`<span class="tag">🗓 ${esc(g.when)}</span>`:''}${r?`<span class="tag">⭐ Google ${oneDec(r.rating)} (${plInt(r.count)})</span>`:''}${g.fmStars!=null?`<span class="tag fm">⭐ FMGF ${oneDec(g.fmStars)} (${plInt(g.fmCount)})</span>`:''}${g.fmHearts!=null?`<span class="tag fm">❤️ ${oneDec(g.fmHearts)} (${plInt(g.fmSafetyCount)})</span>`:''}</div></div></div>
       <div class="d">${esc(g.d)}</div>
+      <div class="known-for"><b>🍽️ Z czego słynie / co warto sprawdzić</b>${esc(knownFor)}</div>
       <div class="meta">🕒 <b>Godziny:</b> ${esc(g.h)}${g.tel?`<br>📞 <b>Tel.:</b> <a href="tel:${g.tel.replace(/\s/g,'')}">${esc(g.tel)}</a>`:''}<br>🔎 <b>Źródła:</b> ${esc(g.src)}${g.fmUrl?' + Find Me Gluten Free':''}</div>
       ${gmClosed(r)?`<div class="warn">${esc(gmClosed(r))} — sprawdź status przed wyjściem.</div>`:''}
       ${g.warn?`<div class="warn">⚠️ ${esc(g.warn)}</div>`:''}
@@ -290,6 +400,8 @@ function renderGF(){
   view.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{gfLvl=b.dataset.l;render();});
   view.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{gfArea=b.dataset.a;render();});
   const sortSel=document.getElementById('gfSort'); if(sortSel) sortSel.onchange=()=>{gfSort=sortSel.value;localStorage.setItem('gfSort',gfSort);render();};
+  const typeSel=document.getElementById('gfPlaceType'); if(typeSel) typeSel.onchange=()=>{gfPlaceType=typeSel.value;localStorage.setItem('gfPlaceType',gfPlaceType);render();};
+  const foodSel=document.getElementById('gfFoodTag'); if(foodSel) foodSel.onchange=()=>{gfFoodTag=foodSel.value;localStorage.setItem('gfFoodTag',gfFoodTag);render();};
   const radiusSel=document.getElementById('gfRadius'); if(radiusSel) radiusSel.onchange=()=>{gfRadius=radiusSel.value;localStorage.setItem('gfRadius',gfRadius);render();};
   const locateBtn=view.querySelector('[data-locate]'); if(locateBtn) locateBtn.onclick=locateGF;
   const clearBtn=view.querySelector('[data-clear-loc]'); if(clearBtn) clearBtn.onclick=clearGFLocation;
@@ -387,7 +499,7 @@ function renderMore(){
    <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
    ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
    `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
-   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v14 · 122 lokale GF · sortowanie ocen · wyszukiwanie w pobliżu i lokalizacja na mapie.</p>`;
+    <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v15 · 122 lokale GF · filtry rodzaju miejsca i jedzenia · informacje „z czego słynie” · sortowanie ocen · wyszukiwanie w pobliżu i lokalizacja na mapie.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
 }
 
