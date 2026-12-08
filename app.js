@@ -1,6 +1,6 @@
 (function(){
 const view=document.getElementById('view'), tabs=document.getElementById('dayTabs');
-let gfSort='def', page='plan', dayIdx=0, foodCat=localStorage.getItem('foodCat')||'all', foodMode=localStorage.getItem('foodMode')||'hits', gfLvl='all', gfArea='all';
+let page='plan', dayIdx=0, foodCat=localStorage.getItem('foodCat')||'all', foodMode=localStorage.getItem('foodMode')||'hits', gfLvl='all', gfArea='all';
 const maps=[];
 const todayISO=new Date().toLocaleDateString('sv-SE');
 const ti=DAYS.findIndex(d=>d.date===todayISO);
@@ -14,133 +14,8 @@ const gRoute=(q,mode)=>`https://www.google.com/maps/dir/?api=1&destination=${enc
 const aPlace=q=>`https://maps.apple.com/?q=${enc(q)}`;
 const modeOf=it=>it.cat==='Transport'?'transit':'walking';
 const LVL={"100":"100% bez glutenu","ded":"Osobny piec / kuchnia GF","opt":"Opcje GF – z ostrożnością"};
-const AREA={all:"Wszędzie",centrum:"Centro Storico",toledo:"Toledo / Plebiscito",lungomare:"Lungomare",vomero:"Vomero",chiaia:"Chiaia / Posillipo",pompeje:"Pompeje",paestum:"Paestum",salerno:"Salerno",napoli:"Neapol – poza centrum",region:"Kampania (poza trasą)"};
-const LISTS={naples:"Naples",restaurants:"Restaurants",bakeries:"Bakeries",dedicated:"Dedicated facilities"};
-function stars(v,ch){ if(v==null) return '—'; const f=Math.floor(v), h=(v-f)>=0.5; return ch.repeat(f)+(h?'½':''); }
-function fmHTML(g){
-  const f=g.fm; if(!f) return '';
-  const v=x=>x==null?'—':x;
-  const ranks=f.lists?Object.entries(f.lists).map(([l,r])=>typeof r==='number'?`${LISTS[l]||l} #${r}`:(LISTS[l]||l)).join(' · '):'';
-  return `<div class="fmbox"><div class="fmhd">Find Me Gluten Free ${f.url?`<a href="${f.url}" target="_blank">profil ›</a>`:''}</div>
-   <div class="fmgrid">
-    <div><b>${f.stars!=null?f.stars.toFixed(1):'—'}</b><span>⭐ średnia</span></div>
-    <div><b>${v(f.r)}</b><span>opinii</span></div>
-    <div><b>${f.hearts!=null?f.hearts.toFixed(1):'—'}</b><span>❤️ bezpiecz.</span></div>
-    <div><b>${f.s||'—'}</b><span>ocen bezp.</span></div>
-   </div>
-   <div class="fmrow"><span class="tag ${f.ded?'lvl-100':''}">${f.ded?'✅ Dedicated GF':'Nie dedicated'}</span>
-    ${f.menu?`<span class="tag">${f.menu==='GF Menu'?'📋 Menu GF':'Brak menu GF'}</span>`:''}
-    ${f.price?`<span class="tag">${esc(f.price)}</span>`:''}${f.cat?`<span class="tag">${esc(f.cat)}</span>`:''}</div>
-   ${f.hlabel?`<div class="fmrow">❤️ ${esc(f.hlabel)}</div>`:''}
-   ${f.items&&f.items.length?`<div class="fmrow"><b>Pozycje GF:</b> ${esc(f.items.join(', '))}</div>`:''}
-   ${f.feat&&f.feat.length?`<div class="fmrow"><b>Zabezpieczenia:</b> ${esc(f.feat.join(', '))}</div>`:''}
-   ${f.snip?`<div class="fmrow quote">💬 „${esc(f.snip)}”</div>`:''}
-   ${ranks?`<div class="fmrow small">Listy FMGF: ${esc(ranks)}</div>`:''}
-   ${f.bakeryMention?`<div class="fmrow small">Na liście piekarni, bo „bakery” pada w komentarzach</div>`:''}
-   ${f.ded&&f.hearts==null?`<div class="fmrow small">Dla lokali dedicated FMGF nie pokazuje serduszek</div>`:''}
-   ${f.note?`<div class="fmrow small">ℹ️ ${esc(f.note)}</div>`:''}</div>`;
-}
+const AREA={all:"Wszędzie",centrum:"Centro Storico",toledo:"Toledo / Plebiscito",lungomare:"Lungomare",vomero:"Vomero",chiaia:"Chiaia / Posillipo",pompeje:"Pompeje",paestum:"Paestum",salerno:"Salerno"};
 const store=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||def}catch(e){return def}};
-
-/* =========================================================
-   GEOKODOWANIE brakujących adresów (na telefonie, raz, zapis w pamięci)
-   ========================================================= */
-const GEO_KEY='geo-v1';
-const geoCache=store(GEO_KEY,{});
-GF.forEach(g=>{ if(g.lat==null && geoCache[g.id]){ g.lat=geoCache[g.id][0]; g.lng=geoCache[g.id][1]; g.geoAuto=true; } });
-let geoBusy=false, geoDone=0, geoFail=0;
-const geoMissing=()=>GF.filter(g=>g.lat==null && !(geoCache[g.id]===0) && !(window.gmCache&&gmCache[g.id]&&gmCache[g.id].lat!=null));
-function cleanAddr(g){
-  let a=(g.a||'').replace(/\([^)]*\)/g,' ').replace(/\S+@\S+,?/g,' ').replace(/\b\d{1,2}°.*?E\b/g,' ').replace(/\s+/g,' ').trim();
-  if(!/Ital/.test(a)) a+=', Italia';
-  return a;
-}
-async function geocodeOne(q){
-  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  try{
-    const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&accept-language=it&q='+enc(q),{headers:{'Accept':'application/json'}});
-    if(r.ok){ const j=await r.json(); if(j[0]) return [+j[0].lat,+j[0].lon]; }
-  }catch(e){}
-  await sleep(300);
-  try{
-    const r=await fetch('https://photon.komoot.io/api/?limit=1&lat=40.85&lon=14.26&q='+enc(q));
-    if(r.ok){ const j=await r.json(); const f=j.features&&j.features[0]; if(f) return [f.geometry.coordinates[1],f.geometry.coordinates[0]]; }
-  }catch(e){}
-  return null;
-}
-async function runGeocoder(){
-  if(geoBusy||!navigator.onLine) return; geoBusy=true;
-  const list=geoMissing();
-  for(const g of list){
-    let c=await geocodeOne(cleanAddr(g));
-    if(!c && g.q) c=await geocodeOne(g.q.replace(/\([^)]*\)/g,' '));
-    // odrzuć wyniki spoza Kampanii (ochrona przed błędnym trafieniem)
-    if(c && (c[0]<40.0||c[0]>41.5||c[1]<13.7||c[1]>15.8)) c=null;
-    if(c){ g.lat=c[0]; g.lng=c[1]; g.geoAuto=true; geoCache[g.id]=c; geoDone++; }
-    else { geoFail++; }
-    localStorage.setItem(GEO_KEY,JSON.stringify(geoCache));
-    updateGeoStatus();
-    if(page==='gf' && (geoDone%8===0)) refreshGfMap();
-    await new Promise(r=>setTimeout(r,1100)); // limit Nominatim: 1 zapytanie / s
-  }
-  geoBusy=false; updateGeoStatus(); if(page==='gf') refreshGfMap();
-}
-function updateGeoStatus(){
-  const el=document.getElementById('geostatus'); if(!el) return;
-  const left=GF.filter(g=>g.lat==null).length;
-  el.style.display=left||geoBusy?'block':'none';
-  el.innerHTML=geoBusy?`📍 Ustalanie lokalizacji z adresów… pozostało ${left} (jednorazowo, wynik zapisuje się w telefonie)`:(left?`📍 ${left} lokali bez lokalizacji – <a href="#" id="georetry">spróbuj ponownie</a>`:'');
-  const b=document.getElementById('georetry'); if(b) b.onclick=e=>{e.preventDefault(); runGeocoder();};
-}
-let refreshGfMap=()=>{};
-
-/* =========================================================
-   GOOGLE MAPS – średnia ocena i liczba ocen (Places API, klucz użytkownika)
-   ========================================================= */
-const GM_KEY='gm-v1';
-const gmCache=store(GM_KEY,{}); window.gmCache=gmCache;
-let gmBusy=false, gmErr='';
-function gmApplyCoords(){ GF.forEach(g=>{ const c=gmCache[g.id]; if(c&&c.lat!=null&&(g.lat==null||g.geoAuto)){ g.lat=c.lat; g.lng=c.lng; g.geoAuto=false; g.geoGoogle=true; } }); }
-gmApplyCoords();
-function gmLoad(key){
-  if(window.google&&google.maps&&google.maps.importLibrary) return Promise.resolve();
-  return new Promise((res,rej)=>{ const s=document.createElement('script');
-    s.src='https://maps.googleapis.com/maps/api/js?key='+enc(key)+'&v=weekly&loading=async&language=it&callback=__gmReady';
-    window.__gmReady=()=>res(); window.gm_authFailure=()=>{gmErr='Google odrzucił klucz API (sprawdź klucz, ograniczenia i włączone „Places API (New)”).'; rej(new Error('auth'));};
-    s.onerror=()=>rej(new Error('load')); document.head.appendChild(s); });
-}
-async function gmFetchAll(force){
-  const key=localStorage.getItem('gmApiKey'); if(!key){ gmErr='Najpierw wpisz klucz Google API (zakładka Więcej).'; gmStatus(); return; }
-  if(gmBusy) return; gmBusy=true; gmErr=''; gmStatus();
-  try{
-    await gmLoad(key);
-    const {Place}=await google.maps.importLibrary('places');
-    const todo=GF.filter(g=>force||!gmCache[g.id]);
-    for(const g of todo){
-      try{
-        const {places}=await Place.searchByText({textQuery:g.q||(g.n+', '+g.a),fields:['displayName','rating','userRatingCount','googleMapsURI','location','businessStatus'],
-          locationBias:{lat:g.lat||40.85,lng:g.lng||14.25},maxResultCount:1,language:'it',region:'it'});
-        const p=places&&places[0];
-        gmCache[g.id]=p?{rating:p.rating??null,count:p.userRatingCount??0,uri:p.googleMapsURI||null,name:p.displayName||'',status:p.businessStatus||'',lat:p.location?p.location.lat():null,lng:p.location?p.location.lng():null,ts:Date.now()}:{none:true,ts:Date.now()};
-      }catch(e){ gmCache[g.id]={err:true,ts:Date.now()}; if(String(e).match(/REQUEST_DENIED|API key|billing/i)){ gmErr='Błąd Google: '+String(e.message||e).slice(0,140); break; } }
-      localStorage.setItem(GM_KEY,JSON.stringify(gmCache)); gmStatus();
-      await new Promise(r=>setTimeout(r,150));
-    }
-  }catch(e){ if(!gmErr) gmErr='Nie udało się połączyć z Google Maps ('+String(e.message||e).slice(0,80)+').'; }
-  gmBusy=false; gmApplyCoords(); gmStatus(); if(page==='gf') render();
-}
-function gmStatus(){
-  const done=GF.filter(g=>gmCache[g.id]&&gmCache[g.id].rating!=null).length;
-  document.querySelectorAll('.gmstatus').forEach(el=>{
-    el.innerHTML=gmBusy?`⏳ Pobieranie ocen Google… ${Object.keys(gmCache).length}/${GF.length}`:(gmErr?`⚠️ ${esc(gmErr)}`:(done?`✅ Oceny Google: ${done}/${GF.length} lokali`:`Brak ocen Google – wpisz klucz API w zakładce „Więcej”.`)); });
-}
-function gmHTML(g){
-  const c=gmCache[g.id];
-  if(!c) return `<div class="gmbox muted">Google Maps: brak danych (pobierz w zakładce „Więcej”)</div>`;
-  if(c.none||c.err) return `<div class="gmbox muted">Google Maps: nie znaleziono lokalu</div>`;
-  const closed=c.status==='CLOSED_PERMANENTLY'?' · <b style="color:#B00020">ZAMKNIĘTY NA STAŁE</b>':(c.status==='CLOSED_TEMPORARILY'?' · <b style="color:#B00020">tymczasowo zamknięty</b>':'');
-  return `<div class="gmbox"><b>Google Maps</b> <span class="gmst">${c.rating!=null?'★ '+c.rating.toFixed(1):'—'}</span> · ${c.count||0} ocen${closed}${c.uri?` · <a href="${c.uri}" target="_blank">karta ›</a>`:''}${c.name&&c.name.toLowerCase().slice(0,6)!==g.n.toLowerCase().slice(0,6)?`<div class="small">dopasowano: „${esc(c.name)}” – sprawdź</div>`:''}</div>`;
-}
 
 /* =========================================================
    MAPY – ładowanie biblioteki z zapasem (lokalnie → CDN)
@@ -155,10 +30,9 @@ const leafletReady=(async()=>{
   throw new Error('Leaflet niedostępny');
 })();
 
-// Podkłady bez klucza API (CARTO wymaga teraz klucza – usunięte)
 const TILES=[
-  {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'© OpenStreetMap'}},
-  {url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',opt:{maxZoom:19,attribution:'© Esri, OpenStreetMap'}}
+  {url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',opt:{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}},
+  {url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',opt:{maxZoom:19,attribution:'© OpenStreetMap'}}
 ];
 function destroyMaps(){ while(maps.length){const m=maps.pop(); try{m._ro&&m._ro.disconnect(); clearInterval(m._iv); m.remove();}catch(e){}} }
 function mapHTML(id,big){return `<div class="mapwrap ${big?'big':''}" id="${id}wrap"><div class="map" id="${id}"></div><div class="maperr">⏳ Ładowanie mapy…</div><button class="mapbtn" data-refresh>⟳ Odśwież</button></div>`;}
@@ -187,8 +61,7 @@ function makeMap(id,points,opts){
     const pts=[];
     points.forEach(p=>{ if(p.lat==null) return; pts.push([p.lat,p.lng]); L.marker([p.lat,p.lng],{icon:L.divIcon({className:'',html:`<div class="pin ${p.cls}">${p.label}</div>`,iconSize:[26,26],iconAnchor:[13,13],popupAnchor:[0,-12]})}).addTo(m).bindPopup(p.popup); });
     if(opts.line&&pts.length>1) L.polyline(pts,{color:'#1F3864',weight:2,opacity:.5,dashArray:'4 6'}).addTo(m);
-    const fp=opts.fitPts&&opts.fitPts.length>1?opts.fitPts:pts;
-    const fit=()=>{ try{ m.invalidateSize({pan:false}); if(fp.length>1) m.fitBounds(L.latLngBounds(fp).pad(0.15),{maxZoom:16,animate:false}); else if(fp.length) m.setView(fp[0],15); else m.setView([HOME.lat,HOME.lng],14);}catch(e){} };
+    const fit=()=>{ try{ m.invalidateSize({pan:false}); if(pts.length>1) m.fitBounds(L.latLngBounds(pts).pad(0.15),{maxZoom:16,animate:false}); else if(pts.length) m.setView(pts[0],15); else m.setView([HOME.lat,HOME.lng],14);}catch(e){} };
     m._fit=fit; fit();
     requestAnimationFrame(()=>requestAnimationFrame(fit));
     setTimeout(fit,300); setTimeout(fit,1000);
@@ -290,38 +163,23 @@ function renderMap(){
 function renderGF(){
   view.className='';
   const st=store('gfdone',{});
-  let list=GF.filter(g=>(gfLvl==='all'||(gfLvl==='fmded'?(g.fm&&g.fm.ded):g.lvl===gfLvl))&&(gfArea==='all'||g.area===gfArea));
-  const F=g=>g.fm||{};
-  const G=g=>gmCache[g.id]||{};
-  if(gfSort==='google') list=list.slice().sort((a,b)=>(G(b).rating||0)-(G(a).rating||0)||((G(b).count||0)-(G(a).count||0)));
-  if(gfSort==='gcount') list=list.slice().sort((a,b)=>(G(b).count||0)-(G(a).count||0));
-  if(gfSort==='rev') list=list.slice().sort((a,b)=>(F(b).r||0)-(F(a).r||0));
-  if(gfSort==='safe') list=list.slice().sort((a,b)=>((F(b).ded?6:F(b).hearts||0)-(F(a).ded?6:F(a).hearts||0))||((F(b).s||0)-(F(a).s||0)));
-  if(gfSort==='stars') list=list.slice().sort((a,b)=>(F(b).stars||0)-(F(a).stars||0)||((F(b).r||0)-(F(a).r||0)));
-  const areas=['all',...['centrum','toledo','lungomare','vomero','chiaia','napoli','pompeje','paestum','salerno','region'].filter(a=>GF.some(g=>g.area===a))];
-  const sorts=[['def','Polecane'],['safe','❤️ Bezpieczeństwo'],['google','G ★ Google'],['gcount','G Liczba ocen'],['rev','FMGF opinie'],['stars','FMGF ⭐']];
+  let list=GF.filter(g=>(gfLvl==='all'||g.lvl===gfLvl)&&(gfArea==='all'||g.area===gfArea));
+  const areas=['all',...new Set(GF.map(g=>g.area))];
   view.innerHTML=`<h1>🌾 Bez glutenu – dla żony</h1>
-   <div class="cost">${GF.length} miejsc · ${GF.filter(g=>g.lvl==='100').length}× 100% GF · ${GF.filter(g=>g.lvl==='ded').length}× osobny piec / kuchnia · ${GF.filter(g=>g.fm).length} z danymi FMGF</div>
+   <div class="cost">${GF.length} miejsc · ${GF.filter(g=>g.lvl==='100').length}× 100% GF · ${GF.filter(g=>g.lvl==='ded').length}× osobny piec / kuchnia</div>
    <details class="box"><summary>Jak powstała lista i jak zamawiać</summary><div class="inner">${GF_INTRO.map(t=>`<p class="d" style="margin:0 0 8px">${esc(t)}</p>`).join('')}</div></details>
-   <div class="cats">${[['all','Wszystkie'],['100','100% GF'],['ded','Osobny piec'],['opt','Opcje GF'],['fmded','FMGF dedicated']].map(([k,n])=>`<button data-l="${k}" class="${gfLvl===k?'active':''}">${n}</button>`).join('')}</div>
+   <div class="cats">${[['all','Wszystkie'],['100','100% GF'],['ded','Osobny piec'],['opt','Opcje GF']].map(([k,n])=>`<button data-l="${k}" class="${gfLvl===k?'active':''}">${n}</button>`).join('')}</div>
    <div class="cats">${areas.map(a=>`<button data-a="${a}" class="${gfArea===a?'active':''}">📍 ${esc(AREA[a]||a)}</button>`).join('')}</div>
-   <div class="cats">${sorts.map(([k,n])=>`<button data-s="${k}" class="${gfSort===k?'active':''}">${n}</button>`).join('')}</div>
-   <div class="cost">Pokazano: ${list.length} · na mapie: ${list.filter(g=>g.lat!=null).length}</div>
-   <div class="info i-wx" id="geostatus" style="display:none"></div>
-   <div class="info i-gf gmstatus"></div>
    ${mapHTML('gfmap',false)}
    ${list.length?'':'<div class="ac-row">Brak miejsc dla tego filtra.</div>'}
    ${list.map(g=>`<div class="gfcard ${st[g.id]?'done':''}">
      <div class="hd"><input type="checkbox" data-id="${g.id}" ${st[g.id]?'checked':''} aria-label="Byliśmy">
       <div style="flex:1;min-width:0"><div class="title">${esc(g.n)}</div><div class="place">${esc(g.t)} · 📍 ${esc(g.a)}</div>
-      <div class="tags"><span class="tag lvl-${g.lvl}">${LVL[g.lvl]}</span>${g.new?'<span class="tag">🆕 z FMGF</span>':''}${g.when?`<span class="tag">🗓 ${esc(g.when)}</span>`:''}</div></div></div>
+      <div class="tags"><span class="tag lvl-${g.lvl}">${LVL[g.lvl]}</span>${g.when?`<span class="tag">🗓 ${esc(g.when)}</span>`:''}</div></div></div>
      <div class="d">${esc(g.d)}</div>
-     ${gmHTML(g)}
-     ${fmHTML(g)}
      <div class="meta">🕒 <b>Godziny:</b> ${esc(g.h)}${g.tel?`<br>📞 <b>Tel.:</b> <a href="tel:${g.tel.replace(/\s/g,'')}">${esc(g.tel)}</a>`:''}<br>🔎 <b>Źródła:</b> ${esc(g.src)}</div>
      ${g.warn?`<div class="warn">⚠️ ${esc(g.warn)}</div>`:''}
-     ${g.lat==null?`<div class="notes">📍 Lokalizacja zostanie ustalona z adresu (wymaga internetu).</div>`:(g.geoAuto?`<div class="notes">📍 Pinezka ustalona automatycznie z adresu – może być przesunięta o kilkadziesiąt metrów.</div>`:'')}
-     <div class="btns"><a class="btn g" target="_blank" href="${(gmCache[g.id]&&gmCache[g.id].uri)||gPlace(g.q)}">📍 Google Maps</a>${g.fm&&g.fm.url?`<a class="btn alt" target="_blank" href="${g.fm.url}">FMGF ›</a>`:''}<a class="btn" target="_blank" href="${gRoute(g.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(g.q)}">Apple Maps</a></div>
+     <div class="btns"><a class="btn g" target="_blank" href="${gPlace(g.q)}">📍 Google Maps</a><a class="btn" target="_blank" href="${gRoute(g.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(g.q)}">Apple Maps</a></div>
     </div>`).join('')}
    <h2>⛔ Uwaga – NIE dla celiaka</h2>
    ${GF_AVOID.map(([n,t])=>`<div class="ac-row"><b>${esc(n)}</b><br><span class="d">${esc(t)}</span></div>`).join('')}
@@ -330,25 +188,18 @@ function renderGF(){
    <div class="btns"><a class="btn alt" target="_blank" href="${LINKS.aic}">AIC – Associazione Italiana Celiachia</a></div></div>`;
   view.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{gfLvl=b.dataset.l;render();});
   view.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{gfArea=b.dataset.a;render();});
-  view.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{gfSort=b.dataset.s;render();});
   view.querySelectorAll('.gfcard input').forEach(c=>c.onchange=()=>{ if(c.checked) st[c.dataset.id]=1; else delete st[c.dataset.id]; localStorage.setItem('gfdone',JSON.stringify(st)); c.closest('.gfcard').classList.toggle('done',c.checked); });
-  const mkPts=()=>[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.filter(g=>g.lat!=null).map(g=>{const f=g.fm||{};return {lat:g.lat,lng:g.lng,label:'🌾',cls:(g.lvl==='100'?'gf':(g.lvl==='ded'?'gfded':'gfopt'))+(g.geoAuto?' auto':''),
-    popup:`<b>${esc(g.n)}</b><br>${esc(LVL[g.lvl])}${gmCache[g.id]&&gmCache[g.id].rating!=null?`<br>Google ★ ${gmCache[g.id].rating.toFixed(1)} (${gmCache[g.id].count})`:''}${f.stars!=null?`<br>⭐ ${f.stars.toFixed(1)} (${f.r})`:''}${f.hearts!=null?` · ❤️ ${f.hearts.toFixed(1)}`:''}${f.ded?' · ✅ dedicated':''}<br>${esc(g.a)}${g.geoAuto?'<br><i>lokalizacja ustalona z adresu (przybliżona)</i>':''}<br><a href="${gPlace(g.q)}" target="_blank">📍 Google Maps</a>${f.url?` · <a href="${f.url}" target="_blank">FMGF</a>`:''}`};}));
-  const CITY=['centrum','toledo','lungomare','vomero','chiaia','napoli'];
-  const fitFor=()=>gfArea==='all'?list.filter(g=>g.lat!=null&&CITY.includes(g.area)).map(g=>[g.lat,g.lng]).concat([[HOME.lat,HOME.lng]]):null;
-  makeMap('gfmap',mkPts(),{interactive:true,line:false,fitPts:fitFor()});
-  refreshGfMap=()=>{ if(page!=='gf'||!document.getElementById('gfmap')) return; destroyMaps(); const wrap=document.getElementById('gfmapwrap'); const fresh=document.createElement('div'); fresh.className='map'; fresh.id='gfmap'; wrap.replaceChild(fresh,document.getElementById('gfmap')); makeMap('gfmap',mkPts(),{interactive:true,line:false,fitPts:fitFor()}); const c=view.querySelector('.cost+.cost'); };
+  const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(g=>({lat:g.lat,lng:g.lng,label:'🌾',cls:g.lvl==='100'?'gf':(g.lvl==='ded'?'gfded':'gfopt'),popup:`<b>${esc(g.n)}</b><br>${esc(LVL[g.lvl])}<br><a href="${gPlace(g.q)}" target="_blank">📍 Google Maps</a>`})));
+  makeMap('gfmap',pts,{interactive:true,line:false});
   bindRefresh();
-  updateGeoStatus(); gmStatus();
-  if(geoMissing().length) runGeocoder();
 }
 
 /* ---------- JEDZENIE: kultowe miejsca + smaki ---------- */
 function renderFood(){
   view.className='';
-  view.innerHTML=`<div class="seg"><button data-m="hits" class="${foodMode==='hits'?'active':''}">🏆 Kultowe miejsca</button><button data-m="taste" class="${foodMode==='taste'?'active':''}">✅ Do spróbowania</button></div><div id="foodBody"></div>`;
+  view.innerHTML=`<div class="seg"><button data-m="hits" class="${foodMode==='hits'?'active':''}">🏆 Kultowe</button><button data-m="google" class="${foodMode==='google'?'active':''}">📈 Top 20 Google</button><button data-m="taste" class="${foodMode==='taste'?'active':''}">✅ Smaki</button></div><div id="foodBody"></div>`;
   view.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{foodMode=b.dataset.m;localStorage.setItem('foodMode',foodMode);render();});
-  if(foodMode==='hits') renderHits(); else renderTaste();
+  if(foodMode==='hits') renderHits(); else if(foodMode==='google') renderGoogleTop20(); else renderTaste();
 }
 function renderHits(){
   const box=document.getElementById('foodBody'), st=store('hitsdone',{});
@@ -373,6 +224,29 @@ function renderHits(){
   box.querySelectorAll('.gfcard input').forEach(c=>c.onchange=()=>{ if(c.checked) st[c.dataset.id]=1; else delete st[c.dataset.id]; localStorage.setItem('hitsdone',JSON.stringify(st)); c.closest('.gfcard').classList.toggle('done',c.checked); });
   const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(h=>({lat:h.lat,lng:h.lng,label:'★',cls:h.gfok?'gf':'hit',popup:`<b>${esc(h.n)}</b><br>${esc(h.cat)}<br><a href="${gPlace(h.q)}" target="_blank">📍 Google Maps</a>`})));
   makeMap('hitmap',pts,{interactive:true,line:false});
+  bindRefresh();
+}
+function renderGoogleTop20(){
+  const box=document.getElementById('foodBody'), st=store('googleTop20Done',{});
+  const fmtReviews=h=>(h.exact?'': '≈')+new Intl.NumberFormat('pl-PL').format(h.reviews);
+  const gfClass=h=>h.gf==='ded'?'lvl-ded':(h.gf==='avoid'?'gfno':'gfunknown');
+  const gfLabel=h=>h.gf==='ded'?'🌾 GF: osobny piec / kuchnia':(h.gf==='avoid'?'⚠️ GF: niepotwierdzone / nie dla celiaka':'❔ GF: brak danych w aplikacji');
+  const done=GOOGLE_TOP20.filter(h=>st[h.id]).length;
+  box.innerHTML=`<h1>📈 TOP 20 – najwięcej opinii Google</h1>
+   <div class="cost">Odwiedzone: <b>${done}</b> z ${GOOGLE_TOP20.length} · ranking wg liczby opinii malejąco</div>
+   <div class="info i-gf"><b>Snapshot: 08.12.2026</b>Dokładne liczby pochodzą z eksportu Google Places zapisanego w aplikacji; znak ≈ oznacza wartość zaokrągloną z publicznego rankingu opartego na Google Maps. Status GF pochodzi wyłącznie z istniejącej bazy aplikacji – „brak danych” nie oznacza, że lokal jest bezpieczny.</div>
+   ${mapHTML('googlemap',false)}
+   ${GOOGLE_TOP20.map(h=>`<div class="gfcard ${st[h.id]?'done':''}">
+     <div class="hd"><input type="checkbox" data-id="${h.id}" ${st[h.id]?'checked':''} aria-label="Byłem">
+      <div class="rank">${h.rank}</div><div style="flex:1;min-width:0"><div class="title">${esc(h.n)}</div><div class="place">📍 ${esc(h.a)}</div>
+      <div class="tags"><span class="tag">⭐ ${esc(h.rating)}</span><span class="tag">💬 ${fmtReviews(h)} opinii</span><span class="tag ${gfClass(h)}">${gfLabel(h)}</span></div></div></div>
+     <div class="gfstatus ${gfClass(h)}">${esc(h.gfText)}</div>
+     <div class="btns"><a class="btn" target="_blank" href="${gPlace(h.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" href="${gRoute(h.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(h.q)}">Apple Maps</a></div>
+    </div>`).join('')}
+   <div class="ac-row"><b>Kontrola granicy TOP 20:</b><br><span class="d">Pizzeria Trianon ma 6 272 opinie w eksporcie i pozostaje tuż poza rankingiem, za Pizzerią Porzio (≈6,3 tys.). Pozycje 19–20 mogą zamienić się wraz z nowymi opiniami.</span></div>`;
+  box.querySelectorAll('.gfcard input').forEach(c=>c.onchange=()=>{ if(c.checked) st[c.dataset.id]=1; else delete st[c.dataset.id]; localStorage.setItem('googleTop20Done',JSON.stringify(st)); c.closest('.gfcard').classList.toggle('done',c.checked); });
+  const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(GOOGLE_TOP20.filter(h=>h.lat!=null).map(h=>({lat:h.lat,lng:h.lng,label:h.rank,cls:h.gf==='ded'?'gfded':(h.gf==='avoid'?'hit':'top'),popup:`<b>#${h.rank} ${esc(h.n)}</b><br>⭐ ${esc(h.rating)} · ${fmtReviews(h)} opinii<br>${esc(gfLabel(h))}<br><a href="${gPlace(h.q)}" target="_blank">📍 Google Maps</a>`})));
+  makeMap('googlemap',pts,{interactive:true,line:false});
   bindRefresh();
 }
 function renderTaste(){
@@ -408,16 +282,7 @@ function renderMore(){
    <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
    ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
    `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
-   <h1 style="margin-top:22px">⭐ Oceny z Google Maps</h1>
-   <div class="ac-row"><div class="d">Aplikacja pobiera średnią ocenę i liczbę ocen z Google Maps dla każdego lokalu bezglutenowego (Places API). Potrzebny jest Twój klucz Google API – zapisuje się tylko w tym telefonie, nie trafia na GitHuba. Instrukcja w README.</div>
-    <input id="gmkey" type="password" placeholder="Klucz Google API (AIza…)" value="${esc(localStorage.getItem('gmApiKey')||'')}" style="width:100%;margin-top:8px;padding:9px;border:1px solid #ccd;border-radius:9px;font-size:14px">
-    <div class="btns"><button class="btn" id="gmsave">Zapisz i pobierz oceny</button><button class="btn alt" id="gmforce">Odśwież wszystkie</button><button class="btn alt" id="gmclear">Usuń klucz</button></div>
-    <div class="info i-gf gmstatus" style="margin-top:8px"></div></div>
-   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v9 · jeśli coś wygląda staro, zamknij i otwórz aplikację ponownie.</p>`;
-  document.getElementById('gmsave').onclick=()=>{ const k=document.getElementById('gmkey').value.trim(); if(k){localStorage.setItem('gmApiKey',k); gmFetchAll(false);} };
-  document.getElementById('gmforce').onclick=()=>gmFetchAll(true);
-  document.getElementById('gmclear').onclick=()=>{ localStorage.removeItem('gmApiKey'); document.getElementById('gmkey').value=''; };
-  gmStatus();
+   <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v11 · TOP 20 Google + status GF · jeśli coś wygląda staro, zamknij i otwórz aplikację ponownie.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
 }
 
@@ -429,7 +294,5 @@ function render(){
 }
 document.querySelectorAll('.bottom button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();window.scrollTo(0,0);});
 render();
-setTimeout(()=>{ if(geoMissing().length) runGeocoder(); },4000);
-window.addEventListener('online',()=>runGeocoder());
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

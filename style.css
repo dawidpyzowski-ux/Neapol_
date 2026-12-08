@@ -84,16 +84,13 @@ main.mapmode{padding:0}
 ul.tips{margin:0;padding-left:18px}ul.tips li{font-size:13.5px;line-height:1.45;margin-bottom:6px}
 .leaflet-popup-content{font-size:13px;line-height:1.4}
 .maperr.small{inset:auto 8px auto 8px;top:8px;bottom:auto;height:auto;padding:6px 10px;border-radius:8px;background:rgba(255,244,229,.95);color:#7a4b00;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.fmbox{background:#F4F7FB;border:1px solid #E1E7F0;border-radius:10px;padding:8px 10px;margin-top:8px}
-.fmhd{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;color:var(--navy);margin-bottom:6px}
-.fmgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;margin-bottom:6px}
-.fmgrid div{background:#fff;border-radius:8px;padding:5px 2px}.fmgrid b{display:block;font-size:15px;color:#111}.fmgrid span{font-size:10px;color:var(--muted)}
-.fmrow{font-size:12.5px;color:#333;line-height:1.4;margin-top:3px}.fmrow.small{font-size:11px;color:#888}
-.fmhd a{float:right;font-weight:600;text-transform:none;color:var(--blue);text-decoration:none}
-.fmrow .tag{margin:2px 4px 2px 0;display:inline-block}
-.fmrow.quote{font-style:italic;color:#444}
-.pin.auto{border-style:dashed;opacity:.9}
-#geostatus a{color:var(--blue)}
-.gmbox{margin-top:8px;background:#F1F5FE;border:1px solid #D6E2FB;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.4}
-.gmbox.muted{background:#F6F6F6;border-color:#E5E5E5;color:#888;font-size:12px}
-.gmbox .gmst{font-weight:700;color:#B06000}.gmbox a{color:var(--blue)}.gmbox .small{font-size:11px;color:#7a4b00}
+
+/* TOP 20 Google */
+.rank{flex:0 0 30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.gfunknown{background:#EEF1F6!important;color:#555!important}
+.gfstatus{font-size:12.5px;line-height:1.4;margin-top:8px;border-radius:8px;padding:7px 9px}
+.gfstatus.lvl-ded{background:#DDEBF7;color:var(--navy)}
+.gfstatus.gfno{background:#FDE2E2;color:#B00020}
+.gfstatus.gfunknown{background:#EEF1F6;color:#555}
+.pin.top{background:#7F7F7F!important}
+.seg button{font-size:12px;line-height:1.2}

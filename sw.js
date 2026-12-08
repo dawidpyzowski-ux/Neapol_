@@ -1,6 +1,6 @@
-// Podnieś VERSION po każdej zmianie plików (np. napoli-v9), aby iPhone pobrał nową wersję.
-const VERSION='napoli-v9';
-const TILE_CACHE='tiles-v4';
+// Podnieś VERSION po każdej zmianie plików (np. napoli-v5), aby iPhone pobrał nową wersję.
+const VERSION='napoli-v11-top20';
+const TILE_CACHE='tiles-v3';
 const MAX_TILES=1500;
 const CORE=['./','./index.html','./style.css','./app.js','./data.js','./places.js','./leaflet.js','./leaflet.css','./manifest.json','./icons/icon-180.png','./icons/icon-512.png'];
 self.addEventListener('install',e=>{
@@ -9,7 +9,7 @@ self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));
 });
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==TILE_CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
-const isTile=u=>/tile\.openstreetmap\.org|server\.arcgisonline\.com/.test(u.hostname);
+const isTile=u=>/tile\.openstreetmap\.org|basemaps\.cartocdn\.com/.test(u.hostname);
 const isLib=u=>/cdn\.jsdelivr\.net|unpkg\.com/.test(u.hostname);
 async function trim(){const c=await caches.open(TILE_CACHE);const k=await c.keys();for(let i=0;i<k.length-MAX_TILES;i++) await c.delete(k[i]);}
 function timeout(ms,p){return new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error('timeout')),ms);p.then(v=>{clearTimeout(t);res(v)},e=>{clearTimeout(t);rej(e)});});}
