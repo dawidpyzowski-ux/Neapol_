@@ -1,50 +1,46 @@
-# Neapol PWA v9 — bezpieczny eksport `gm-v1`
+# Neapol PWA v10 — bezpieczny import ocen Google z JSON
 
-Ta paczka jest **nakładką na istniejące repozytorium v9**. Nie zawiera starych plików `app.js`, `places.js`, `data.js` ani `sw.js`, więc nie może zastąpić późniejszych modułów aplikacji wersją v4.
+Ta paczka jest **nakładką aktualizacyjną** na działającą aplikację v9. Nie zawiera ani nie zastępuje `app.js`, `data.js`, `places.js`, `style.css`, `sw.js`, `leaflet.js` i `leaflet.css`, dlatego zachowuje wszystkie obecne moduły, mapy, filtry, check-iny i dane.
 
-## Zawartość
+## Wdrożenie na GitHub Pages
 
-- `gm-export.js` — moduł eksportu tylko do odczytu.
-- `export.html` — awaryjna, samodzielna strona eksportu na tej samej domenie.
-- `index.html` — istniejący plik startowy z dodaną wyłącznie linią `<script src="gm-export.js?v=1"></script>`.
-
-## Bezpieczne wdrożenie na GitHub Pages
-
-1. **Nie usuwaj repozytorium i nie usuwaj obecnych plików v9.**
+1. **Nie usuwaj repozytorium ani obecnych plików aplikacji.**
 2. Rozpakuj ZIP.
-3. W repozytorium GitHub wybierz **Add file → Upload files**.
-4. Wgraj do katalogu głównego trzy pliki publiczne: `index.html`, `export.html`, `gm-export.js`. Pliki `README-NAJPIERW.md` i `.nojekyll` są opcjonalne.
-5. Zatwierdź zmiany i odczekaj 1–2 minuty.
-6. Otwórz w zwykłym Safari: `https://TWÓJ-LOGIN.github.io/NAZWA-REPO/export.html`.
-7. Nie czyść danych Safari i nie usuwaj aplikacji przed zapisaniem oraz sprawdzeniem pliku JSON.
+3. W repozytorium wybierz **Add file → Upload files**.
+4. Wgraj całą zawartość tej paczki do katalogu głównego repozytorium, zachowując folder `icons`.
+5. Potwierdź nadpisanie `index.html` i `manifest.json`, a następnie wykonaj commit.
+6. Nie usuwaj istniejących plików `app.js`, `data.js`, `places.js`, `style.css`, `sw.js`, `leaflet.js` ani `leaflet.css`.
+7. Otwórz aplikację online raz po aktualizacji. Na iPhonie zamknij PWA i uruchom ją ponownie; jeśli trzeba, otwórz najpierw stronę w Safari.
 
-## Gdzie jest przycisk
+## Import na iPhonie
 
-- W zwykłej aplikacji: zakładka **Więcej** → karta **Eksport ocen Google**.
-- Awaryjnie: bezpośrednio na stronie `export.html`.
+1. Zachowaj plik `neapol-google-oceny-gm-v1-2026-12-08T07-50-23-223Z.json` w aplikacji Pliki.
+2. Otwórz zainstalowaną PWA z ekranu początkowego.
+3. Wejdź w **Więcej → Import ocen Google z JSON**.
+4. Naciśnij **Wybierz i importuj JSON** i wskaż plik.
+5. Po komunikacie o powodzeniu wybierz **Odśwież widok ocen**.
 
-## Co robi kod
+## Nowa ikona na iPhonie
 
-- odczytuje wyłącznie `localStorage.getItem('gm-v1')`;
-- sprawdza, czy zawartość jest poprawnym JSON-em;
-- zapisuje dokładną zawartość `gm-v1` do pliku `.json`;
-- na iPhonie używa systemowego menu udostępniania, aby można było wybrać **Zapisz w Plikach**;
-- ma zapasową metodę pobrania pliku.
+Nowe nazwy plików ikon omijają starą pamięć podręczną. Jeśli iOS nadal pokazuje poprzednią ikonę, najpierw wykonaj import i zachowaj JSON w aplikacji Pliki, a dopiero potem usuń skrót PWA z ekranu początkowego i dodaj go ponownie z Safari. Gdyby iOS utworzył nowy magazyn danych, zaimportuj ten sam JSON ponownie w zakładce **Więcej**.
 
-## Czego kod nie robi
+## Bezpieczeństwo danych
 
-- nie wywołuje `localStorage.setItem`, `removeItem` ani `clear`;
-- nie usuwa i nie nadpisuje `gm-v1`;
-- nie wysyła danych na serwer;
-- nie łączy się z Google API;
-- nie dotyka klucza API ani pozostałych ustawień aplikacji.
+- Import nie korzysta z `fetch`, Google API ani klucza API.
+- Modyfikuje wyłącznie `localStorage['gm-v1']` i przed podmianą tworzy lokalną kopię starej wartości.
+- Nie czyści `localStorage` i nie dotyka check-inów, spróbowanych produktów, filtrów, planu ani map.
+- Dane z pliku są walidowane przed zapisem.
+- Jeśli urządzenie ma nowszy wpis dla lokalu, starszy wpis z pliku go nie zastąpi.
+- Plik z ocenami nie jest dołączony do paczki i nie trafia do publicznego repozytorium.
 
-## Kontrola kopii
+## Zawartość paczki
 
-Po eksporcie w aplikacji **Pliki** sprawdź:
+- `index.html` — ten sam układ i moduły, plus skrypty eksportu/importu.
+- `gm-import.js` — walidacja, kopia bezpieczeństwa i scalanie `gm-v1`.
+- `gm-export.js`, `export.html` — zachowany bezpieczny eksport.
+- `import.html` — awaryjna strona importu; na iPhonie preferuj import wewnątrz PWA.
+- `manifest.json` oraz `icons/*` — nowa ikona: pizza, przekreślony kłos, „Neapol”, zgaszony zielony.
 
-1. czy plik ma nazwę `neapol-google-oceny-gm-v1-….json`;
-2. czy rozmiar jest większy niż 0 KB;
-3. czy po dotknięciu pliku widać tekst zaczynający się od `{` albo `[`.
+## Wersja
 
-Dopiero wtedy traktuj eksport jako potwierdzoną kopię.
+Nakładka: **v10-safe-import**. Nie zmienia numeru ani kodu rdzenia aplikacji v9.

@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Neapol">
 <meta name="theme-color" content="#1F3864">
 <title>Neapol 11–16.12</title>
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.json?v=10">
+<link rel="apple-touch-icon" href="icons/neapol-icon-180-v10.png">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -27,12 +27,12 @@
   <button data-page="food">🍕<span>Jedzenie</span></button>
   <button data-page="more">✅<span>Więcej</span></button>
 </nav>
-<!-- Biblioteka map lokalnie (w głównym folderze). Jeśli się nie wczyta, app.js pobierze ją z CDN. -->
 <script src="leaflet.js"></script>
 <script src="data.js"></script>
 <script src="places.js"></script>
 <script src="app.js"></script>
-<!-- Bezpieczny eksport localStorage['gm-v1']; brak wywołań Google API i brak zapisu do localStorage. -->
-<script src="gm-export.js?v=1"></script>
+<!-- Narzędzia gm-v1 działają wyłącznie lokalnie; nie wywołują Google API. -->
+<script src="gm-export.js?v=2"></script>
+<script src="gm-import.js?v=10"></script>
 </body>
 </html>
