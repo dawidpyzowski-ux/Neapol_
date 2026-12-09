@@ -1,0 +1,58 @@
+{
+  "release": "Neapol PWA v16",
+  "base": "supplied complete v15",
+  "checkedAt": "2026-12-09T15:20:35+01:00",
+  "dataset": {
+    "days": 6,
+    "dates": [
+      "2026-12-11",
+      "2026-12-12",
+      "2026-12-13",
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    "gfPlaces": 122,
+    "uniqueGfIds": 122,
+    "fmgfRecords": 113,
+    "googleRecords": 122,
+    "googleTop20": 20,
+    "iconicPlaces": 20
+  },
+  "transport": {
+    "sections": 4,
+    "cards": 9,
+    "saturdayUp": "Funicolare Centrale Augusteo -> Piazza Fuga; fallback Metro L1 Dante -> Vanvitelli",
+    "saturdayDown": "Metro L1 Vanvitelli -> Toledo; fallback Navetta Montesanto",
+    "montesantoFunicularUsed": false,
+    "dataChecked": "09.12.2026, 15:20"
+  },
+  "versionMarkers": {
+    "ui": "v16",
+    "serviceWorker": "napoli-v16-transport-assistant",
+    "transportData": "v16"
+  },
+  "checks": {
+    "javascriptSyntax": "pass",
+    "manifestJson": "pass",
+    "httpAssets": "pass",
+    "browserVisual": "not run - Chromium download blocked by sandbox policy",
+    "icons": "intentionally omitted; existing repository icons must remain unchanged"
+  },
+  "sha256": {
+    "index.html": "59c13de98ff9bffe7ac2181939f56ebd9e8bbcb6bbf2d1f7c006612b50f79cae",
+    "app.js": "4dec364f85f9d4e44cf234b47467a61a3bd648bb8f66e2c45f119efbedec1d0f",
+    "data.js": "33d2ffbd057682962aa857cdd78852178bdf76674bdbf23f21d9bd06ac146b7b",
+    "transport.js": "589efc4fddfde238bf11f01da11ae00add8657df1afa29ef394c359933c79fd1",
+    "places.js": "7093f7d247f72fc43994e0c8a68eaf38156437c90b4975b819ec59da438593bf",
+    "style.css": "ac2d6541cbc9964c3d9f52488a33ac342611ff7ee5bc0de4b8db9156a9aa463d",
+    "sw.js": "bf4854ca8fca652f0d67f1289b5097619959c4700f854f5832a7c57dd6ac4333",
+    "manifest.json": "d139c0d7e5a219a0c0ec0d568eedf9b40828adf126bb436b15aca9f3b27d5164",
+    "leaflet.js": "5819285cec137b229c94e1ee5ad73e8b6b84345a4367d60f75fe477fe0fb7b03",
+    "leaflet.css": "90b693d86392a4779c861b28cf307e7e59c3fb35328c4d8b95f58f814d38c722",
+    "gm-export.js": "7790a0e338cce7d5b6c403e44a34666e85a59c494bb917d2e923c2dfc003e420",
+    "gm-import.js": "1032a81b9fed4bcbf2e470e371d98171809db4f6228ea5182f6e88629889c331",
+    "import.html": "a0cc3da25f39785973a4198df742229f17f1566f8488804221050b690155b27e",
+    "export.html": "34dcc0eaf61432316965d49c4ebf36158bc8357505f2edc9000e8d76f8a3c3e8"
+  }
+}

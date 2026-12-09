@@ -19,6 +19,7 @@ const modeOf=it=>it.cat==='Transport'?'transit':'walking';
 const LVL={"100":"100% bez glutenu","ded":"Osobny piec / kuchnia GF","opt":"Opcje GF – z ostrożnością"};
 const AREA={all:"Wszędzie",centrum:"Centro Storico",toledo:"Toledo / Plebiscito",lungomare:"Lungomare",vomero:"Vomero",chiaia:"Chiaia / Posillipo",pompeje:"Pompeje",paestum:"Paestum",salerno:"Salerno",campania:"Kampania"};
 const store=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||def}catch(e){return def}};
+const TT=window.NAPOLI_TRANSPORT||{meta:{},links:{},itemCards:{},sections:[]};
 const plInt=n=>new Intl.NumberFormat('pl-PL').format(Number(n)||0);
 function gmFor(g,all){
   const live=all&&all[g.id];
@@ -265,6 +266,35 @@ function guideHTML(d){
    ${g.sections.map(([h,t])=>h.startsWith('🌾')?`<div class="gfsec"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`:`<h3>${esc(h)}</h3><p>${esc(t)}</p>`).join('')}
   </div></details>`;
 }
+function transportKeyFor(it){
+  const t=it.title||'';
+  if(t.includes('Funikular Centrale')) return 'vomeroUp';
+  if(t.includes('Metro L1 Vanvitelli')) return 'vomeroDown';
+  if(t.includes('Circumvesuviana 7:30')) return 'circumvesuviana';
+  if(t.includes('Autobus EAV 808 powrót')) return 'bus808Down';
+  if(t.includes('Autobus EAV 808')) return 'bus808Up';
+  if(t.includes('Napoli Centrale → Paestum')) return 'trainPaestum';
+  if(t.includes('Paestum → Salerno')) return 'trainPaestumSalerno';
+  if(t.includes('Salerno → Napoli Centrale')) return 'trainSalernoNapoli';
+  if(t.includes('Wyjazd na lotnisko')) return 'alibus';
+  return '';
+}
+function transportCardHTML(key,compact){
+  const c=TT.itemCards[key]; if(!c) return '';
+  const url=TT.links[c.urlKey]||'#';
+  return `<details class="transport-card ${compact?'compact':''}"><summary>🚦 ${esc(c.label)} <span>${esc(c.status)}</span></summary><div class="transport-body">
+    ${c.lines.map(x=>`<div class="transport-line">${esc(x)}</div>`).join('')}
+    <div class="transport-times"><b>Godziny:</b> ${esc(c.times)}</div>
+    <a class="transport-link" href="${esc(url)}" target="_blank" rel="noopener">Oficjalny status / rozkład ›</a>
+  </div></details>`;
+}
+function transportAllHTML(){
+  if(!TT.sections.length) return '';
+  return `<section class="transport-assistant"><div class="transport-head"><div><h1>🚆 Transport Assistant</h1><p>Rozkłady zapisane offline + linki do bieżącego statusu.</p></div><span class="version-pill">${esc(TT.meta.appVersion||'v16')}</span></div>
+   <div class="transport-warning">⚠️ ${esc(TT.meta.warning||'Sprawdź kurs przed wyjściem.')}</div>
+   ${TT.sections.map(s=>`<details class="transport-section" ${s.id==='vomero'?'open':''}><summary>${esc(s.icon)} ${esc(s.title)}</summary><div class="transport-grid">${s.cards.map(k=>transportCardHTML(k,false)).join('')}</div></details>`).join('')}
+   <div class="transport-meta">Dane transportowe sprawdzone: ${esc(TT.meta.dataChecked||'09.12.2026')} · tryb: ${esc(TT.meta.mode||'offline')}</div></section>`;
+}
 function renderPlan(){
   const d=DAYS[dayIdx], total=d.items.reduce((s,i)=>s+(i.price||0),0), isToday=d.date===todayISO, nm=nowMin();
   view.className='';
@@ -296,7 +326,8 @@ function renderPlan(){
        ${it.how&&it.how!=='–'?`<div class="how">${esc(it.how)}</div>`:''}
        ${it.notes?`<div class="notes">ℹ️ ${esc(it.notes)}</div>`:''}
        ${it.gf?`<div class="gfline">🌾 Dla żony: ${esc(it.gf)} · <a href="${gPlace(it.gfq||it.gf)}" target="_blank">mapa ›</a></div>`:''}
-       ${it.desc?`<button class="more">▸ Dlaczego warto</button><div class="desc">${esc(it.desc)}</div>`:''}
+        ${it.desc?`<button class="more">▸ Dlaczego warto</button><div class="desc">${esc(it.desc)}</div>`:''}
+        ${transportCardHTML(transportKeyFor(it),true)}
        <div class="btns">
         <a class="btn" target="_blank" href="${gPlace(q)}">📍 Miejsce</a>
         <a class="btn" target="_blank" href="${gRoute(q,modeOf(it))}">🧭 Trasa</a>
@@ -495,11 +526,12 @@ function renderMore(){
   view.innerHTML=`<h1>Do zrobienia przed wyjazdem</h1>`+TODO.map(t=>`
    <label class="todo ${st[t.id]?'done':''}"><input type="checkbox" data-id="${t.id}" ${st[t.id]?'checked':''}>
     <div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div><a href="${t.l}" target="_blank">Otwórz ›</a></div></label>`).join('')+
+   transportAllHTML()+
    `<h1 style="margin-top:22px">🎟 Campania Artecard 3 giorni</h1>
    <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
    ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
    `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
-    <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v15 · 122 lokale GF · filtry rodzaju miejsca i jedzenia · informacje „z czego słynie” · sortowanie ocen · wyszukiwanie w pobliżu i lokalizacja na mapie.</p>`;
+    <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v16 · baza: pełna v15 · 122 lokale GF · Transport Assistant · filtry rodzaju miejsca i jedzenia · informacje „z czego słynie” · sortowanie ocen · wyszukiwanie w pobliżu i lokalizacja na mapie.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
 }
 

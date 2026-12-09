@@ -1,12 +1,15 @@
 // Podnieś VERSION po każdej zmianie plików (np. napoli-v5), aby iPhone pobrał nową wersję.
-const VERSION='napoli-v15-place-food-filters';
+const VERSION='napoli-v16-transport-assistant';
 const TILE_CACHE='tiles-v5';
 const MAX_TILES=1500;
-const CORE=['./','./index.html','./style.css?v=15-place-food-filters','./app.js?v=15-place-food-filters','./data.js','./places.js?v=13-122','./leaflet.js?v=12-map-fix','./leaflet.css?v=12-map-fix','./manifest.json?v=10','./gm-export.js?v=2','./gm-import.js?v=10','./icons/neapol-icon-180-v10.png','./icons/neapol-icon-192-v10.png','./icons/neapol-icon-512-v10.png'];
+const REQUIRED=['./','./index.html','./style.css?v=16-transport-assistant','./app.js?v=16-transport-assistant','./data.js?v=16-transport-assistant','./transport.js?v=16-transport-assistant','./places.js?v=13-122','./leaflet.js?v=12-map-fix','./leaflet.css?v=12-map-fix','./manifest.json?v=10','./gm-export.js?v=2','./gm-import.js?v=10'];
+// Ikony nie sa czescia paczki v16: pozostaja bez zmian w repozytorium.
+const OPTIONAL=['./icons/neapol-icon-180-v10.png','./icons/neapol-icon-192-v10.png','./icons/neapol-icon-512-v10.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
-  // każdy plik osobno – brak jednego pliku nie psuje instalacji
-  e.waitUntil(caches.open(VERSION).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));
+  // Brak krytycznego pliku (w tym transport.js) blokuje instalacje niepelnej wersji.
+  // Brak ikony nie blokuje aktualizacji, bo uzytkownik pozostawia istniejace ikony w repo.
+  e.waitUntil(caches.open(VERSION).then(c=>c.addAll(REQUIRED).then(()=>Promise.all(OPTIONAL.map(u=>c.add(u).catch(()=>{}))))));
 });
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==TILE_CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 const isTile=u=>/tile\.openstreetmap\.org|tile\.openstreetmap\.fr/.test(u.hostname);
