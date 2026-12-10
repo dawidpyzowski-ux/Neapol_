@@ -1,0 +1,9 @@
+{
+  "version": "v18",
+  "base": "neapol-pwa-v17-github-pages.zip",
+  "date": "2026-12-10",
+  "planChanged": false,
+  "gfPlacesExpected": 122,
+  "newModules": ["celiac-card", "critical-info", "weather-vesuvius", "routard-aic-gf-awards"],
+  "iconsIncluded": false
+}

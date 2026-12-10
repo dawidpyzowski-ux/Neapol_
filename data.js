@@ -1,5 +1,5 @@
-// Neapol 11–16.12.2026 – komplet danych planu v15 + Transport Assistant v16 + zmiany v17.
-// Weryfikacja zmian v17: 10.12.2026. Rozkłady planowe zawsze sprawdź na żywo przed wyjściem.
+// Neapol 11–16.12.2026 – komplet danych planu v15 + Transport Assistant v16 + plan v17 + moduły v18.
+// Weryfikacja pakietu v18: 10.12.2026. Rozkłady planowe zawsze sprawdź na żywo przed wyjściem.
 // q = nazwa miejsca do wyszukania w Google/Apple Maps (otwiera kartę konkretnego miejsca).
 const HOME = { name:"Nocleg – Largo Proprio d'Avellino 4", q:"Largo Proprio d'Avellino 4, 80138 Napoli", lat:40.8522, lng:14.2588 };
 

@@ -47,6 +47,110 @@ function guideAuditHTML(){
    <details class="box guide-full"><summary>Pełna tabela audytu – także wpisy niepotwierdzone (${GD.rows.length})</summary><div class="inner"><label class="field"><span>Filtruj tabelę</span><input id="guideFilter" type="search" placeholder="np. Sorbillo, Pompeje, Bib Gourmand"></label><div class="guide-table-wrap"><table class="guide-table" id="guideFullTable"><thead><tr><th>Lokal</th><th>Lista</th><th>Michelin</th><th>Gault&amp;Millau</th><th>Źródło</th></tr></thead><tbody>${GD.rows.map(row).join('')}</tbody></table></div></div></details>
   </section>`;
 }
+
+/* ---------- v18: Routard, nagrody GF i sygnały AFC-AIC ---------- */
+const V18_AWARDS=[
+ {match:(n,a)=>/gino e toto sorbillo/.test(n),kind:'routard',label:'Routard 2024',title:'Routard.com – rekomendacja redakcji 2024'},
+ {match:(n,a)=>/pizzeria starita/.test(n),kind:'routard',label:'Routard 2024',title:'Routard.com – rekomendacja redakcji 2024'},
+ {match:(n,a)=>/concettina ai tre santi/.test(n),kind:'routard',label:'Routard 2024',title:'Routard.com – rekomendacja redakcji 2024'},
+ {match:(n,a)=>/di matteo/.test(n)&&/tribunali/.test(a),kind:'routard old',label:'Routard 2008',title:'Routard.com – historyczna wzmianka redakcyjna z 2008 r.'},
+ {match:(n,a)=>/pasticceria scaturchio/.test(n)&&/san domenico/.test(a),kind:'routard old',label:'Routard 2008',title:'Routard.com – historyczna wzmianka redakcyjna z 2008 r.'},
+ {match:(n,a)=>/pizzaioli veraci toledo/.test(n),kind:'aic',label:'AFC-AIC do potwierdzenia',title:'Mocny sygnał w źródłach wtórnych; bieżący status sprawdź w AIC Mobile'},
+ {match:(n,a)=>/^mama eat/.test(n)&&/manzoni/.test(a),kind:'aic',label:'AFC-AIC do potwierdzenia',title:'Status konkretnej filii wymaga sprawdzenia w AIC Mobile'},
+ {match:(n,a)=>/mascagni/.test(n)&&/mascagni/.test(a),kind:'aic',label:'AFC-AIC do potwierdzenia',title:'Mocny sygnał w źródłach wtórnych; bieżący status sprawdź w AIC Mobile'},
+ {match:(n,a)=>/il colmo del pizzaiolo/.test(n),kind:'gfaward',label:'🏆 Nagroda GF 2026',title:'Federico Guardascione – 1. miejsce, Pizza senza glutine, Campionato Mondiale Pizza DOC 2026'}
+];
+function extraBadgesHTML(name,address){
+  const n=fold(name),a=fold(address);
+  return V18_AWARDS.filter(x=>x.match(n,a)).map(x=>`<span class="tag award-tag ${esc(x.kind)}" title="${esc(x.title)}">${esc(x.label)}</span>`).join('');
+}
+function awardAuditHTML(){
+ return `<section class="award-audit"><h1>🏅 Routard, nagrody GF i AIC</h1>
+  <div class="info i-gf"><b>Tylko potwierdzone ustalenia audytu</b>Routard oznacza rekomendację lub historyczną wzmiankę redakcyjną, nie formalną nagrodę. AFC-AIC jest programem szkoleniowo-kontrolnym; bieżący status lokalu trzeba sprawdzić w oficjalnej aplikacji AIC Mobile.</div>
+  <div class="award-list">
+   <div><span class="tag award-tag routard">Routard 2024</span><b>Aktualne rekomendacje redakcyjne:</b> Gino e Toto Sorbillo, Pizzeria Starita a Materdei, Concettina ai Tre Santi. <a target="_blank" rel="noopener" href="https://www.routard.com/fr/mag/reportage/a/naples-nos-coups-de-coeur">Źródło Routard</a></div>
+   <div><span class="tag award-tag routard old">Routard 2008</span><b>Wzmianki historyczne:</b> Antica Pizzeria e Friggitoria Di Matteo, Pasticceria Scaturchio (Piazza San Domenico). <a target="_blank" rel="noopener" href="https://www.routard.com/fr/mag/reportage/a/au-coeur-de-naples">Źródło Routard</a></div>
+   <div><span class="tag award-tag aic">AFC-AIC do potwierdzenia</span><b>Sprawdź w AIC Mobile:</b> Pizzaioli Veraci Toledo, Mama Eat – Napoli (Via A. Manzoni), Ristopizzeria Mascagni. <a target="_blank" rel="noopener" href="https://www.celiachia.it/dieta-senza-glutine/alimentazione-fuori-casa/">Program AFC-AIC</a></div>
+   <div><span class="tag award-tag gfaward">🏆 Nagroda GF 2026</span><b>Il Colmo del Pizzaiolo:</b> Federico Guardascione – 1. miejsce w kategorii pizzy bezglutenowej, Campionato Mondiale Pizza DOC 2026. <a target="_blank" rel="noopener" href="http://www.agenfood.it/pizza/federico-guardascione-campione-del-mondo-nella-categoria-pizza-senza-glutine-alla-12a-edizione/">Źródło</a></div>
+  </div></section>`;
+}
+
+/* ---------- v18: ważne informacje ---------- */
+const V18_INFO={
+ pharmacy:{name:'Farmacia del Duomo – Dott. Giancarlo Malfè',address:'Via Duomo 156, 80138 Napoli',q:'Farmacia del Duomo, Via Duomo 156, Napoli'},
+ hospital:{name:'Ospedale dei Pellegrini – Pronto Soccorso',address:'Via Portamedina alla Pignasecca 41, Napoli',q:'Ospedale dei Pellegrini, Via Portamedina alla Pignasecca 41, Napoli'}
+};
+function criticalInfoHTML(){
+ return `<section class="critical"><div class="section-title-row"><h1>🚨 Ważne informacje</h1><span class="version-pill">offline</span></div>
+  <div class="critical-grid">
+   <article class="critical-card home-card"><h2>🏠 Nocleg</h2><b>Largo Proprio d'Avellino 4</b><p>80138 Napoli</p><div class="btns"><a class="btn emergency-main" target="_blank" rel="noopener" href="${gRoute(HOME.q,'walking')}">🧭 Wracam do noclegu</a><a class="btn alt" target="_blank" rel="noopener" href="${aPlace(HOME.q)}">Apple Maps</a></div></article>
+   <article class="critical-card"><h2>✈️ Loty</h2><div class="flight"><b>W4 1457 · WAW → NAP</b><span>Pt 11.12 · 20:20–22:45</span></div><div class="flight"><b>W4 1458 · NAP → WAW</b><span>Śr 16.12 · 17:25–19:45</span></div></article>
+   <article class="critical-card danger"><h2>🆘 Alarm</h2><a class="call-112" href="tel:112">Zadzwoń 112</a><p>Europejski numer alarmowy. Podaj: Napoli, dokładne miejsce i rodzaj zdarzenia.</p></article>
+   <article class="critical-card"><h2>💊 Najbliższa apteka</h2><b>${esc(V18_INFO.pharmacy.name)}</b><p>${esc(V18_INFO.pharmacy.address)} · praktycznie obok noclegu. Godziny i dyżur sprawdź przed wyjściem.</p><div class="btns"><a class="btn" target="_blank" rel="noopener" href="${gRoute(V18_INFO.pharmacy.q,'walking')}">Trasa</a><a class="btn alt" target="_blank" rel="noopener" href="https://farmaciadelduomonapoli.it/">Strona</a></div></article>
+   <article class="critical-card"><h2>🏥 Szpital / pronto soccorso</h2><b>${esc(V18_INFO.hospital.name)}</b><p>${esc(V18_INFO.hospital.address)}. W stanie nagłym najpierw 112.</p><div class="btns"><a class="btn" target="_blank" rel="noopener" href="${gRoute(V18_INFO.hospital.q,'walking')}">Trasa</a><a class="btn alt" target="_blank" rel="noopener" href="https://www.aslnapoli1centro.it/it/pellegrini">ASL Napoli 1</a></div></article>
+  </div></section>`;
+}
+
+/* ---------- v18: pogoda z pamięcią offline ---------- */
+const WX_KEY='napoliWxV18';
+const WX_CODES={0:'bezchmurnie',1:'przeważnie pogodnie',2:'częściowe zachmurzenie',3:'pochmurno',45:'mgła',48:'mgła osadzająca szadź',51:'lekka mżawka',53:'mżawka',55:'silna mżawka',61:'lekki deszcz',63:'deszcz',65:'silny deszcz',71:'lekki śnieg',73:'śnieg',75:'silny śnieg',80:'przelotny lekki deszcz',81:'przelotny deszcz',82:'silne przelotne opady',95:'burza',96:'burza z gradem',99:'silna burza z gradem'};
+const wxNum=(v,u='')=>Number.isFinite(Number(v))?`${Math.round(Number(v))}${u}`:'—';
+const wxDay=d=>new Date(d+'T12:00:00').toLocaleDateString('pl-PL',{weekday:'short',day:'2-digit',month:'2-digit'});
+function weatherPanelHTML(){
+ return `<section class="weather-v18"><div class="section-title-row"><div><h1>☁️ Pogoda i Wezuwiusz</h1><p>Prognoza na 11–16.12 + warunki na Gran Cono</p></div><button class="btn weather-refresh" id="weatherRefresh">↻ Odśwież</button></div>
+  <div id="weatherBody" class="weather-body"><div class="weather-loading">Ładowanie prognozy…</div></div>
+  <div class="weather-sources"><b>Porównaj 2 źródła:</b> <a target="_blank" rel="noopener" href="https://open-meteo.com/">Open-Meteo</a> · <a target="_blank" rel="noopener" href="https://www.windfinder.com/forecast/vesuvio">Windfinder Vesuvio</a><br><b>Komunikaty oficjalne:</b> <a target="_blank" rel="noopener" href="https://www.parconazionaledelvesuvio.it/categoria/alert-archivi/">Parco Nazionale del Vesuvio – alerty</a>. Przed wejściem zawsze sprawdź alert parku i komunikat przewoźnika.</div>
+ </section>`;
+}
+function paintWeather(data,stale){
+ const el=document.getElementById('weatherBody'); if(!el||!data) return;
+ const n=data.naples.daily,v=data.vesuvius.hourly;
+ const rows=n.time.map((date,i)=>`<div class="wx-day"><b>${esc(wxDay(date))}</b><span>${esc(WX_CODES[n.weather_code[i]]||'kod '+n.weather_code[i])}</span><strong>${wxNum(n.temperature_2m_max[i],'°')} / ${wxNum(n.temperature_2m_min[i],'°')}</strong><small>deszcz ${wxNum(n.precipitation_probability_max[i],'%')} · wiatr ${wxNum(n.wind_speed_10m_max[i],' km/h')}</small></div>`).join('');
+ let vi=v.time.indexOf('2026-12-13T10:00'); if(vi<0) vi=v.time.findIndex(x=>x.startsWith('2026-12-13'));
+ const vis=vi>=0&&Number.isFinite(Number(v.visibility[vi]))?`${(Number(v.visibility[vi])/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})} km`:'—';
+ const summit=vi>=0?`<div class="summit-card"><div><span>Nd 13.12 · ok. 10:00 · model dla szczytu</span><b>${esc(WX_CODES[v.weather_code[vi]]||'warunki zmienne')}</b></div><div class="summit-metrics"><span>🌡 ${wxNum(v.temperature_2m[vi],'°C')}</span><span>💨 ${wxNum(v.wind_speed_10m[vi],' km/h')}</span><span>🌬 porywy ${wxNum(v.wind_gusts_10m[vi],' km/h')}</span><span>👁 ${vis}</span><span>☁ ${wxNum(v.cloud_cover[vi],'%')}</span></div></div>`:'<div class="weather-error">Brak godziny 10:00 w bieżącej prognozie.</div>';
+ el.innerHTML=`<h2>Neapol · prognoza dzienna</h2><div class="wx-days">${rows}</div><h2>Wezuwiusz · wiatr i widoczność</h2>${summit}<p class="wx-updated">Aktualizacja: ${esc(new Date(data.savedAt).toLocaleString('pl-PL'))}${stale?' · dane zapisane offline':''}</p>`;
+}
+async function refreshWeather(force){
+ const el=document.getElementById('weatherBody'); if(!el) return;
+ let cached=null; try{cached=JSON.parse(localStorage.getItem(WX_KEY)||'null')}catch(e){}
+ if(cached) paintWeather(cached,true);
+ if(!navigator.onLine&&!force){if(!cached)el.innerHTML='<div class="weather-error">Brak internetu i zapisanej prognozy. Połącz się z siecią i naciśnij „Odśwież”.</div>';return;}
+ const btn=document.getElementById('weatherRefresh'); if(btn){btn.disabled=true;btn.textContent='…';}
+ try{
+  const naples='https://api.open-meteo.com/v1/forecast?latitude=40.8522&longitude=14.2588&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=Europe%2FRome&start_date=2026-12-11&end_date=2026-12-16';
+  const vesuvius='https://api.open-meteo.com/v1/forecast?latitude=40.8214&longitude=14.4265&elevation=1281&hourly=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,visibility,cloud_cover&timezone=Europe%2FRome&start_date=2026-12-11&end_date=2026-12-16';
+  const [a,b]=await Promise.all([fetch(naples,{cache:'no-store'}),fetch(vesuvius,{cache:'no-store'})]);
+  if(!a.ok||!b.ok) throw new Error('HTTP');
+  const data={naples:await a.json(),vesuvius:await b.json(),savedAt:new Date().toISOString()};
+  localStorage.setItem(WX_KEY,JSON.stringify(data)); paintWeather(data,false);
+ }catch(e){if(!cached)el.innerHTML='<div class="weather-error">Nie udało się pobrać prognozy. Użyj linków Open-Meteo / Windfinder poniżej.</div>';}
+ finally{if(btn){btn.disabled=false;btn.textContent='↻ Odśwież';}}
+}
+
+/* ---------- v18: pełnoekranowa Karta Celiaka ---------- */
+function setupCeliacCard(){
+ if(document.getElementById('celiacFab')) return;
+ document.body.insertAdjacentHTML('beforeend',`<button id="celiacFab" class="celiac-fab" aria-haspopup="dialog">🌾 Karta Celiaka</button>
+ <div id="celiacModal" class="celiac-modal" role="dialog" aria-modal="true" aria-labelledby="celiacTitle" hidden>
+  <div class="celiac-card"><div class="celiac-head"><div><span>DA MOSTRARE AL PERSONALE</span><h1 id="celiacTitle">Sono celiaca</h1></div><button id="celiacClose" aria-label="Zamknij">×</button></div>
+   <p class="celiac-lead">Per me anche una piccola quantità di glutine o la contaminazione incrociata può causare una reazione.</p>
+   <p>Per favore:</p><ul>
+    <li>usate solo ingredienti certificati <b>senza glutine</b>;</li>
+    <li>preparate il piatto su superfici pulite, con utensili e guanti puliti;</li>
+    <li>per la pizza: usate impasto e <b>forno separati</b> (oppure una teglia/protezione dedicata) e attenzione alla farina di frumento nell’aria;</li>
+    <li>per fritti e patate: usate una <b>friggitrice e olio esclusivamente senza glutine</b>;</li>
+    <li>per la pasta: usate <b>acqua pulita, pentola e scolapasta separati</b>;</li>
+    <li>non usate farina di frumento nei sughi, nelle salse, nel brodo o per infarinare;</li>
+    <li>attenzione a pane, pangrattato, salsa di soia, birra e dessert.</li>
+   </ul>
+   <p class="celiac-question">Potete garantire che questo piatto sia preparato senza glutine e senza contaminazione? Se non siete sicuri, per favore ditemelo.</p>
+   <p class="celiac-thanks">Grazie per l’attenzione.</p>
+  </div></div>`);
+ const modal=document.getElementById('celiacModal'),open=()=>{modal.hidden=false;document.body.classList.add('modal-open');document.getElementById('celiacClose').focus()},close=()=>{modal.hidden=true;document.body.classList.remove('modal-open');document.getElementById('celiacFab').focus()};
+ document.getElementById('celiacFab').onclick=open; document.getElementById('celiacClose').onclick=close;
+ modal.onclick=e=>{if(e.target===modal)close()}; document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close()});
+}
 const distanceKm=(a,b)=>{
   if(!a||!b) return null;
   const lat1=Number(a.lat),lng1=Number(a.lng),lat2=Number(b.lat),lng2=Number(b.lng);
@@ -313,7 +417,7 @@ function transportCardHTML(key,compact){
 }
 function transportAllHTML(){
   if(!TT.sections.length) return '';
-  return `<section class="transport-assistant"><div class="transport-head"><div><h1>🚆 Transport Assistant</h1><p>Rozkłady zapisane offline + linki do bieżącego statusu.</p></div><span class="version-pill">${esc(TT.meta.appVersion||'v17')}</span></div>
+  return `<section class="transport-assistant"><div class="transport-head"><div><h1>🚆 Transport Assistant</h1><p>Rozkłady zapisane offline + linki do bieżącego statusu.</p></div><span class="version-pill">${esc(TT.meta.appVersion||'v18')}</span></div>
    <div class="transport-warning">⚠️ ${esc(TT.meta.warning||'Sprawdź kurs przed wyjściem.')}</div>
    ${TT.sections.map(s=>`<details class="transport-section" ${s.id==='vomero'?'open':''}><summary>${esc(s.icon)} ${esc(s.title)}</summary><div class="transport-grid">${s.cards.map(k=>transportCardHTML(k,false)).join('')}</div></details>`).join('')}
    <div class="transport-meta">Dane transportowe sprawdzone: ${esc(TT.meta.dataChecked||'09.12.2026')} · tryb: ${esc(TT.meta.mode||'offline')}</div></section>`;
@@ -438,7 +542,7 @@ function renderGF(){
     ${cardData.map(({g,r,dist,knownFor})=>`<div class="gfcard ${st[g.id]?'done':''}">
       <div class="hd"><input type="checkbox" data-id="${g.id}" ${st[g.id]?'checked':''} aria-label="Byliśmy">
        <div style="flex:1;min-width:0"><div class="title">${esc(g.n)}</div><div class="place">${esc(g.t)} · 📍 ${esc(g.a)}</div>
-       <div class="tags"><span class="tag lvl-${g.lvl}">${LVL[g.lvl]}</span>${dist!=null?`<span class="tag distance">◎ ${fmtDistance(dist)}</span>`:''}${g.when?`<span class="tag">🗓 ${esc(g.when)}</span>`:''}${r?`<span class="tag">⭐ Google ${oneDec(r.rating)} (${plInt(r.count)})</span>`:''}${g.fmStars!=null?`<span class="tag fm">⭐ FMGF ${oneDec(g.fmStars)} (${plInt(g.fmCount)})</span>`:''}${g.fmHearts!=null?`<span class="tag fm">❤️ ${oneDec(g.fmHearts)} (${plInt(g.fmSafetyCount)})</span>`:''}${guideTagsHTML(g.n,g.a)}</div></div></div>
+       <div class="tags"><span class="tag lvl-${g.lvl}">${LVL[g.lvl]}</span>${dist!=null?`<span class="tag distance">◎ ${fmtDistance(dist)}</span>`:''}${g.when?`<span class="tag">🗓 ${esc(g.when)}</span>`:''}${r?`<span class="tag">⭐ Google ${oneDec(r.rating)} (${plInt(r.count)})</span>`:''}${g.fmStars!=null?`<span class="tag fm">⭐ FMGF ${oneDec(g.fmStars)} (${plInt(g.fmCount)})</span>`:''}${g.fmHearts!=null?`<span class="tag fm">❤️ ${oneDec(g.fmHearts)} (${plInt(g.fmSafetyCount)})</span>`:''}${guideTagsHTML(g.n,g.a)}${extraBadgesHTML(g.n,g.a)}</div></div></div>
       <div class="d">${esc(g.d)}</div>
       <div class="known-for"><b>🍽️ Z czego słynie / co warto sprawdzić</b>${esc(knownFor)}</div>
       <div class="meta">🕒 <b>Godziny:</b> ${esc(g.h)}${g.tel?`<br>📞 <b>Tel.:</b> <a href="tel:${g.tel.replace(/\s/g,'')}">${esc(g.tel)}</a>`:''}<br>🔎 <b>Źródła:</b> ${esc(g.src)}${g.fmUrl?' + Find Me Gluten Free':''}</div>
@@ -486,7 +590,7 @@ function renderHits(){
    ${list.map(h=>`<div class="gfcard ${st[h.id]?'done':''}">
      <div class="hd"><input type="checkbox" data-id="${h.id}" ${st[h.id]?'checked':''} aria-label="Byłem">
       <div style="flex:1;min-width:0"><div class="title">${esc(h.n)}</div><div class="place">${esc(h.cat)}${h.since?` · od ${esc(h.since)}`:''} · 📍 ${esc(h.a)}</div>
-      <div class="tags"><span class="tag">⭐ ${esc(h.score)}</span><span class="tag ${h.gfok?'gfok':(h.gfstatus?'gfopt':'gfno')}">${esc(h.gfstatus||(h.gfok?'🌾 Żona też zje':'Tylko dla Ciebie'))}</span>${guideTagsHTML(h.n,h.a)}</div></div></div>
+      <div class="tags"><span class="tag">⭐ ${esc(h.score)}</span><span class="tag ${h.gfok?'gfok':(h.gfstatus?'gfopt':'gfno')}">${esc(h.gfstatus||(h.gfok?'🌾 Żona też zje':'Tylko dla Ciebie'))}</span>${guideTagsHTML(h.n,h.a)}${extraBadgesHTML(h.n,h.a)}</div></div></div>
      <div class="d">${esc(h.why)}</div>
      <div class="meta">🕒 <b>Godziny:</b> ${esc(h.h)}<br>💡 ${esc(h.tip)}</div>
      <div class="btns"><a class="btn" target="_blank" href="${gPlace(h.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" href="${gRoute(h.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(h.q)}">Apple Maps</a></div>
@@ -510,7 +614,7 @@ function renderGoogleTop20(){
    ${GOOGLE_TOP20.map(h=>`<div class="gfcard ${st[h.id]?'done':''}">
      <div class="hd"><input type="checkbox" data-id="${h.id}" ${st[h.id]?'checked':''} aria-label="Byłem">
       <div class="rank">${h.rank}</div><div style="flex:1;min-width:0"><div class="title">${esc(h.n)}</div><div class="place">📍 ${esc(h.a)}</div>
-      <div class="tags"><span class="tag">⭐ ${esc(h.rating)}</span><span class="tag">💬 ${fmtReviews(h)} opinii</span><span class="tag ${gfClass(h)}">${gfLabel(h)}</span>${guideTagsHTML(h.n,h.a)}</div></div></div>
+      <div class="tags"><span class="tag">⭐ ${esc(h.rating)}</span><span class="tag">💬 ${fmtReviews(h)} opinii</span><span class="tag ${gfClass(h)}">${gfLabel(h)}</span>${guideTagsHTML(h.n,h.a)}${extraBadgesHTML(h.n,h.a)}</div></div></div>
      <div class="gfstatus ${gfClass(h)}">${esc(h.gfText)}</div>
      <div class="btns"><a class="btn" target="_blank" href="${gPlace(h.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" href="${gRoute(h.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(h.q)}">Apple Maps</a></div>
     </div>`).join('')}
@@ -546,7 +650,7 @@ function renderTaste(){
 function renderMore(){
   view.className='';
   const st=store('todo',{}); TODO.filter(t=>t.done&&st[t.id]===undefined).forEach(t=>st[t.id]=true); localStorage.setItem('todo',JSON.stringify(st));
-  view.innerHTML=`<h1>Do zrobienia przed wyjazdem</h1>`+TODO.map(t=>`
+  view.innerHTML=criticalInfoHTML()+weatherPanelHTML()+`<h1>Do zrobienia przed wyjazdem</h1>`+TODO.map(t=>`
    <label class="todo ${st[t.id]?'done':''}"><input type="checkbox" data-id="${t.id}" ${st[t.id]?'checked':''}>
     <div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div><a href="${t.l}" target="_blank">Otwórz ›</a></div></label>`).join('')+
    transportAllHTML()+
@@ -554,10 +658,13 @@ function renderMore(){
    <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
    ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
     `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
+     ${awardAuditHTML()}
      ${guideAuditHTML()}
-     <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v17 · baza: pełna v16 zbudowana na v15 · 122 lokale GF · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
+     <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v18 · baza: pełna v17 zbudowana na v15 · 122 lokale GF · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
   const guideFilter=document.getElementById('guideFilter'); if(guideFilter) guideFilter.oninput=()=>{const q=fold(guideFilter.value);document.querySelectorAll('#guideFullTable tbody tr').forEach(r=>r.hidden=q&&!fold(r.textContent).includes(q));};
+  const weatherRefresh=document.getElementById('weatherRefresh'); if(weatherRefresh) weatherRefresh.onclick=()=>refreshWeather(true);
+  refreshWeather(false);
 }
 
 function render(){
@@ -567,6 +674,7 @@ function render(){
   document.querySelectorAll('.bottom button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
 }
 document.querySelectorAll('.bottom button').forEach(b=>b.onclick=()=>{page=b.dataset.page;render();window.scrollTo(0,0);});
+setupCeliacCard();
 render();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();

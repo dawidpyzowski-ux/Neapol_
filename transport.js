@@ -1,8 +1,8 @@
-// Neapol PWA v17 - Transport Assistant: rozkłady offline, odjazdy konkretnej stacji i bilety.
+// Neapol PWA v18 - Transport Assistant: rozkłady offline, odjazdy konkretnej stacji i bilety.
 // Stan sprawdzony 10.12.2026. Rozkład planowy nie jest gwarancją realizacji kursu.
 window.NAPOLI_TRANSPORT = {
   meta: {
-    appVersion: "v17",
+    appVersion: "v18",
     dataChecked: "10.12.2026, 08:52",
     mode: "offline + oficjalne odjazdy konkretnej stacji",
     warning: "Godziny zapisane w aplikacji są planowe. Przed wyjściem naciśnij jeden przycisk odjazdów na żywo przy danym przejeździe."
