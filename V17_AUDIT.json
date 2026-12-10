@@ -1,0 +1,30 @@
+{
+  "version": "v17",
+  "base": "neapol-pwa-v16-github-pages.zip (built on full v15)",
+  "checkedAt": "2026-12-10T08:52:40+01:00",
+  "integrity": {
+    "days": 6,
+    "gfPlaces": 122,
+    "iconicPlaces": 21,
+    "googleTop20": 20,
+    "guideAuditUniqueRows": 146,
+    "michelinConfirmedUnique": 6,
+    "gaultMillauItalyPublishedSelection": false,
+    "transportCards": 12
+  },
+  "changes": [
+    "Cappella Sansevero Monday 09:30, tickets purchased",
+    "MANN Monday 10:30-13:30",
+    "Paestum + Vietri sul Mare + Salerno Tuesday",
+    "Stadio Maradona exterior walk Wednesday with L2 via Campi Flegrei",
+    "Januarius only in iconic places",
+    "Michelin and Gault&Millau badges plus full audit table",
+    "Offline schedules, weekday/weekend service, live station departures and ticket instructions"
+  ],
+  "validation": [
+    "node --check passed for all JavaScript files",
+    "data assertions passed",
+    "critical assets returned HTTP 200 from a local static server",
+    "service worker cache version and v17 references verified"
+  ]
+}

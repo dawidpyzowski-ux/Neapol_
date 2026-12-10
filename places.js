@@ -3252,5 +3252,7 @@ const HITS = [
  {id:"mattonella",cat:"Trattoria",n:"Osteria della Mattonella",since:"",a:"Okolice Chiaia / Monte di Dio",q:"Osteria della Mattonella, Napoli",lat:40.8350,lng:14.2440,
   why:"TasteAtlas: „najbardziej ikoniczna” pasta alla genovese.",score:"TasteAtlas – most iconic genovese",tip:"Mała osteria – lepiej zarezerwować. Współrzędne przybliżone.",gfok:false,h:"Sprawdź w Google Maps"},
  {id:"chalet",cat:"Słodkie",n:"Chalet Ciro (Mergellina)",since:"",a:"Via Francesco Caracciolo, Mergellina",q:"Chalet Ciro, Mergellina, Napoli",lat:40.8285,lng:14.2210,
-  why:"TasteAtlas: „najbardziej ikoniczne” graffe napoletane. Kultowy kiosk z lodami i pączkami nad morzem.",score:"TasteAtlas – most iconic graffe",tip:"Łącz z 50 Kalò (to samo miejsce).",gfok:false,h:"Codziennie"}
+  why:"TasteAtlas: „najbardziej ikoniczne” graffe napoletane. Kultowy kiosk z lodami i pączkami nad morzem.",score:"TasteAtlas – most iconic graffe",tip:"Łącz z 50 Kalò (to samo miejsce).",gfok:false,h:"Codziennie"},
+ {id:"januarius",cat:"Trattoria",n:"Januarius",since:"",a:"Via Duomo 146/148 (naprzeciw katedry; ok. 50 m od noclegu)",q:"Januarius, Via Duomo 146, Napoli",lat:40.85219,lng:14.25897,
+  why:"Kuchnia neapolitańska i kampanijska w nowocześniejszym wydaniu: ragù, genovese, polpo alla luciana i baccalà. Lokal figuruje w bieżącej selekcji Michelin. Zgłaszane są opcje GF, ale brak potwierdzenia osobnej kuchni – trzeba zapytać o przygotowanie i wodę do makaronu.",score:"MICHELIN – selekcja 2027",tip:"Tylko na liście, bez wpisywania do planu. Rezerwacja zalecana. We wtorki zamknięte.",gfok:false,gfstatus:"🟠 Opcje GF – zapytaj o przygotowanie",h:"Pn, Śr–Sb 13:00–15:00 i 19:30–23:00; Nd 13:00–15:30 i 19:30–23:00; Wt zamknięte"}
 ];

@@ -20,6 +20,7 @@ const LVL={"100":"100% bez glutenu","ded":"Osobny piec / kuchnia GF","opt":"Opcj
 const AREA={all:"Wszędzie",centrum:"Centro Storico",toledo:"Toledo / Plebiscito",lungomare:"Lungomare",vomero:"Vomero",chiaia:"Chiaia / Posillipo",pompeje:"Pompeje",paestum:"Paestum",salerno:"Salerno",campania:"Kampania"};
 const store=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||def}catch(e){return def}};
 const TT=window.NAPOLI_TRANSPORT||{meta:{},links:{},itemCards:{},sections:[]};
+const GD=window.NAPOLI_GUIDES||{rows:[],positiveCount:0,checked:'',lookup:()=>({michelin:null,michelinStatus:'Niepotwierdzone',michelinUrl:'#',gaultStatus:'Brak danych',gaultUrl:'#'})};
 const plInt=n=>new Intl.NumberFormat('pl-PL').format(Number(n)||0);
 function gmFor(g,all){
   const live=all&&all[g.id];
@@ -30,6 +31,22 @@ function gmFor(g,all){
 const gmHref=(g,r)=>r&&/^https?:\/\//i.test(r.uri||'')?r.uri:gPlace(g.q);
 const gmClosed=r=>r&&r.status==='CLOSED_PERMANENTLY'?'⛔ Zamknięte na stałe':(r&&r.status==='CLOSED_TEMPORARILY'?'⏸ Tymczasowo zamknięte':'');
 const oneDec=n=>Number(n).toLocaleString('pl-PL',{minimumFractionDigits:1,maximumFractionDigits:1});
+function guideTagsHTML(name,address){
+  const g=GD.lookup(name,address),m=g.michelin;
+  const mic=m?`<a class="tag guide-tag michelin yes" target="_blank" rel="noopener" href="${esc(m.url)}" title="${esc(m.designation)}">${esc(m.label)}</a>`:`<span class="tag guide-tag michelin no" title="${esc(g.michelinStatus)}">MICHELIN – niepotwierdzone</span>`;
+  const gm=`<a class="tag guide-tag gm" target="_blank" rel="noopener" href="${esc(g.gaultUrl)}" title="${esc(g.gaultStatus)}">G&M Italia – przewodnik od 01.2027</a>`;
+  return mic+gm;
+}
+function guideAuditHTML(){
+  const positives=GD.rows.filter(r=>r.michelin);
+  const row=r=>`<tr><td><b>${esc(r.name)}</b><small>${esc(r.address)}</small></td><td>${esc(r.lists.join(', '))}</td><td class="${r.michelin?'confirmed':'unconfirmed'}">${r.michelin?`<a target="_blank" rel="noopener" href="${esc(r.michelinUrl)}">${esc(r.michelinStatus)}</a>`:esc(r.michelinStatus)}</td><td>${esc(r.gaultStatus)}</td><td><a target="_blank" rel="noopener" href="${esc(r.michelinUrl)}">Michelin</a> · <a target="_blank" rel="noopener" href="${esc(r.gaultUrl)}">Gault&amp;Millau</a></td></tr>`;
+  return `<section class="guide-audit"><h1>🍽️ Michelin i Gault&amp;Millau Italia</h1>
+   <div class="info i-gf"><b>Audyt list restauracji · ${esc(GD.checked)}</b>Sprawdzono 122 lokale „Bez glutenu”, ${HITS.length} „Kultowych miejsc” i TOP 20 Google. Potwierdzono ${positives.length} unikalnych lokali w bieżącym przewodniku Michelin. Brak plakietki lub status „niepotwierdzone” nie jest zgadywanym wynikiem negatywnym – oznacza, że w researchu nie znaleziono aktualnej karty lokalu. Gault&amp;Millau Italia nie opublikował jeszcze selekcji: pierwsza edycja jest zapowiedziana na styczeń 2027.</div>
+   <div class="guide-legend"><span class="tag guide-tag michelin yes">MICHELIN – potwierdzone</span><span class="tag guide-tag michelin no">MICHELIN – niepotwierdzone</span><span class="tag guide-tag gm">G&amp;M – brak wydanej selekcji</span></div>
+   <h2>Potwierdzone wpisy Michelin</h2><div class="guide-table-wrap"><table class="guide-table"><thead><tr><th>Lokal</th><th>Lista</th><th>Michelin</th><th>Gault&amp;Millau</th><th>Źródło</th></tr></thead><tbody>${positives.map(row).join('')}</tbody></table></div>
+   <details class="box guide-full"><summary>Pełna tabela audytu – także wpisy niepotwierdzone (${GD.rows.length})</summary><div class="inner"><label class="field"><span>Filtruj tabelę</span><input id="guideFilter" type="search" placeholder="np. Sorbillo, Pompeje, Bib Gourmand"></label><div class="guide-table-wrap"><table class="guide-table" id="guideFullTable"><thead><tr><th>Lokal</th><th>Lista</th><th>Michelin</th><th>Gault&amp;Millau</th><th>Źródło</th></tr></thead><tbody>${GD.rows.map(row).join('')}</tbody></table></div></div></details>
+  </section>`;
+}
 const distanceKm=(a,b)=>{
   if(!a||!b) return null;
   const lat1=Number(a.lat),lng1=Number(a.lng),lat2=Number(b.lat),lng2=Number(b.lng);
@@ -274,23 +291,29 @@ function transportKeyFor(it){
   if(t.includes('Autobus EAV 808 powrót')) return 'bus808Down';
   if(t.includes('Autobus EAV 808')) return 'bus808Up';
   if(t.includes('Napoli Centrale → Paestum')) return 'trainPaestum';
-  if(t.includes('Paestum → Salerno')) return 'trainPaestumSalerno';
+  if(t.includes('Paestum → Vietri')) return 'trainPaestumVietri';
+  if(t.includes('Vietri sul Mare → Salerno')) return 'trainVietriSalerno';
   if(t.includes('Salerno → Napoli Centrale')) return 'trainSalernoNapoli';
+  if(t.includes('L2 Piazza Garibaldi → Campi Flegrei')) return 'stadiumOut';
+  if(t.includes('L2 Campi Flegrei → Piazza Garibaldi')) return 'stadiumBack';
   if(t.includes('Wyjazd na lotnisko')) return 'alibus';
   return '';
 }
 function transportCardHTML(key,compact){
   const c=TT.itemCards[key]; if(!c) return '';
-  const url=TT.links[c.urlKey]||'#';
+  const live=TT.links[c.liveKey]||'#',source=TT.links[c.sourceKey]||live,buy=c.buyKey?TT.links[c.buyKey]:'';
+  const svc=c.service||{};
   return `<details class="transport-card ${compact?'compact':''}"><summary>🚦 ${esc(c.label)} <span>${esc(c.status)}</span></summary><div class="transport-body">
     ${c.lines.map(x=>`<div class="transport-line">${esc(x)}</div>`).join('')}
-    <div class="transport-times"><b>Godziny:</b> ${esc(c.times)}</div>
-    <a class="transport-link" href="${esc(url)}" target="_blank" rel="noopener">Oficjalny status / rozkład ›</a>
+    <div class="transport-times"><b>Plan / konkretne godziny:</b> ${esc(c.times)}</div>
+    <div class="service-grid"><div><b>Dzień powszedni</b>${esc(svc.weekday||'Sprawdź źródło')}</div><div><b>Weekend / święto</b>${esc(svc.weekend||'Sprawdź źródło')}</div></div>
+    <div class="ticket-how"><b>🎟 Bilet:</b> ${esc(c.buy||'Kup przed wejściem.')}</div>
+    <div class="transport-actions"><a class="transport-live" href="${esc(live)}" target="_blank" rel="noopener">🔴 ${esc(c.liveLabel||'Odjazdy na żywo')}</a>${buy?`<a class="transport-buy" href="${esc(buy)}" target="_blank" rel="noopener">🎟 Kup / wyszukaj bilet</a>`:''}<a class="transport-source" href="${esc(source)}" target="_blank" rel="noopener">Źródło rozkładu</a></div>
   </div></details>`;
 }
 function transportAllHTML(){
   if(!TT.sections.length) return '';
-  return `<section class="transport-assistant"><div class="transport-head"><div><h1>🚆 Transport Assistant</h1><p>Rozkłady zapisane offline + linki do bieżącego statusu.</p></div><span class="version-pill">${esc(TT.meta.appVersion||'v16')}</span></div>
+  return `<section class="transport-assistant"><div class="transport-head"><div><h1>🚆 Transport Assistant</h1><p>Rozkłady zapisane offline + linki do bieżącego statusu.</p></div><span class="version-pill">${esc(TT.meta.appVersion||'v17')}</span></div>
    <div class="transport-warning">⚠️ ${esc(TT.meta.warning||'Sprawdź kurs przed wyjściem.')}</div>
    ${TT.sections.map(s=>`<details class="transport-section" ${s.id==='vomero'?'open':''}><summary>${esc(s.icon)} ${esc(s.title)}</summary><div class="transport-grid">${s.cards.map(k=>transportCardHTML(k,false)).join('')}</div></details>`).join('')}
    <div class="transport-meta">Dane transportowe sprawdzone: ${esc(TT.meta.dataChecked||'09.12.2026')} · tryb: ${esc(TT.meta.mode||'offline')}</div></section>`;
@@ -415,7 +438,7 @@ function renderGF(){
     ${cardData.map(({g,r,dist,knownFor})=>`<div class="gfcard ${st[g.id]?'done':''}">
       <div class="hd"><input type="checkbox" data-id="${g.id}" ${st[g.id]?'checked':''} aria-label="Byliśmy">
        <div style="flex:1;min-width:0"><div class="title">${esc(g.n)}</div><div class="place">${esc(g.t)} · 📍 ${esc(g.a)}</div>
-       <div class="tags"><span class="tag lvl-${g.lvl}">${LVL[g.lvl]}</span>${dist!=null?`<span class="tag distance">◎ ${fmtDistance(dist)}</span>`:''}${g.when?`<span class="tag">🗓 ${esc(g.when)}</span>`:''}${r?`<span class="tag">⭐ Google ${oneDec(r.rating)} (${plInt(r.count)})</span>`:''}${g.fmStars!=null?`<span class="tag fm">⭐ FMGF ${oneDec(g.fmStars)} (${plInt(g.fmCount)})</span>`:''}${g.fmHearts!=null?`<span class="tag fm">❤️ ${oneDec(g.fmHearts)} (${plInt(g.fmSafetyCount)})</span>`:''}</div></div></div>
+       <div class="tags"><span class="tag lvl-${g.lvl}">${LVL[g.lvl]}</span>${dist!=null?`<span class="tag distance">◎ ${fmtDistance(dist)}</span>`:''}${g.when?`<span class="tag">🗓 ${esc(g.when)}</span>`:''}${r?`<span class="tag">⭐ Google ${oneDec(r.rating)} (${plInt(r.count)})</span>`:''}${g.fmStars!=null?`<span class="tag fm">⭐ FMGF ${oneDec(g.fmStars)} (${plInt(g.fmCount)})</span>`:''}${g.fmHearts!=null?`<span class="tag fm">❤️ ${oneDec(g.fmHearts)} (${plInt(g.fmSafetyCount)})</span>`:''}${guideTagsHTML(g.n,g.a)}</div></div></div>
       <div class="d">${esc(g.d)}</div>
       <div class="known-for"><b>🍽️ Z czego słynie / co warto sprawdzić</b>${esc(knownFor)}</div>
       <div class="meta">🕒 <b>Godziny:</b> ${esc(g.h)}${g.tel?`<br>📞 <b>Tel.:</b> <a href="tel:${g.tel.replace(/\s/g,'')}">${esc(g.tel)}</a>`:''}<br>🔎 <b>Źródła:</b> ${esc(g.src)}${g.fmUrl?' + Find Me Gluten Free':''}</div>
@@ -463,7 +486,7 @@ function renderHits(){
    ${list.map(h=>`<div class="gfcard ${st[h.id]?'done':''}">
      <div class="hd"><input type="checkbox" data-id="${h.id}" ${st[h.id]?'checked':''} aria-label="Byłem">
       <div style="flex:1;min-width:0"><div class="title">${esc(h.n)}</div><div class="place">${esc(h.cat)}${h.since?` · od ${esc(h.since)}`:''} · 📍 ${esc(h.a)}</div>
-      <div class="tags"><span class="tag">⭐ ${esc(h.score)}</span><span class="tag ${h.gfok?'gfok':'gfno'}">${h.gfok?'🌾 Żona też zje':'Tylko dla Ciebie'}</span></div></div></div>
+      <div class="tags"><span class="tag">⭐ ${esc(h.score)}</span><span class="tag ${h.gfok?'gfok':(h.gfstatus?'gfopt':'gfno')}">${esc(h.gfstatus||(h.gfok?'🌾 Żona też zje':'Tylko dla Ciebie'))}</span>${guideTagsHTML(h.n,h.a)}</div></div></div>
      <div class="d">${esc(h.why)}</div>
      <div class="meta">🕒 <b>Godziny:</b> ${esc(h.h)}<br>💡 ${esc(h.tip)}</div>
      <div class="btns"><a class="btn" target="_blank" href="${gPlace(h.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" href="${gRoute(h.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(h.q)}">Apple Maps</a></div>
@@ -487,7 +510,7 @@ function renderGoogleTop20(){
    ${GOOGLE_TOP20.map(h=>`<div class="gfcard ${st[h.id]?'done':''}">
      <div class="hd"><input type="checkbox" data-id="${h.id}" ${st[h.id]?'checked':''} aria-label="Byłem">
       <div class="rank">${h.rank}</div><div style="flex:1;min-width:0"><div class="title">${esc(h.n)}</div><div class="place">📍 ${esc(h.a)}</div>
-      <div class="tags"><span class="tag">⭐ ${esc(h.rating)}</span><span class="tag">💬 ${fmtReviews(h)} opinii</span><span class="tag ${gfClass(h)}">${gfLabel(h)}</span></div></div></div>
+      <div class="tags"><span class="tag">⭐ ${esc(h.rating)}</span><span class="tag">💬 ${fmtReviews(h)} opinii</span><span class="tag ${gfClass(h)}">${gfLabel(h)}</span>${guideTagsHTML(h.n,h.a)}</div></div></div>
      <div class="gfstatus ${gfClass(h)}">${esc(h.gfText)}</div>
      <div class="btns"><a class="btn" target="_blank" href="${gPlace(h.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" href="${gRoute(h.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" href="${aPlace(h.q)}">Apple Maps</a></div>
     </div>`).join('')}
@@ -522,7 +545,7 @@ function renderTaste(){
 /* ---------- WIĘCEJ ---------- */
 function renderMore(){
   view.className='';
-  const st=store('todo',{});
+  const st=store('todo',{}); TODO.filter(t=>t.done&&st[t.id]===undefined).forEach(t=>st[t.id]=true); localStorage.setItem('todo',JSON.stringify(st));
   view.innerHTML=`<h1>Do zrobienia przed wyjazdem</h1>`+TODO.map(t=>`
    <label class="todo ${st[t.id]?'done':''}"><input type="checkbox" data-id="${t.id}" ${st[t.id]?'checked':''}>
     <div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div><a href="${t.l}" target="_blank">Otwórz ›</a></div></label>`).join('')+
@@ -530,9 +553,11 @@ function renderMore(){
    `<h1 style="margin-top:22px">🎟 Campania Artecard 3 giorni</h1>
    <div class="legend"><span class="tag ac-free">DARMOWE</span><span class="tag ac-discount">ZNIŻKA</span><span class="tag ac-transport">W cenie</span><span class="tag ac-out">Poza kartą</span></div>`+
    ARTECARD.map(r=>`<div class="ac-row"><b>${esc(r[0])}</b><br>${esc(r[1])}</div>`).join('')+
-   `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
-    <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v16 · baza: pełna v15 · 122 lokale GF · Transport Assistant · filtry rodzaju miejsca i jedzenia · informacje „z czego słynie” · sortowanie ocen · wyszukiwanie w pobliżu i lokalizacja na mapie.</p>`;
+    `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
+     ${guideAuditHTML()}
+     <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v17 · baza: pełna v16 zbudowana na v15 · 122 lokale GF · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
+  const guideFilter=document.getElementById('guideFilter'); if(guideFilter) guideFilter.oninput=()=>{const q=fold(guideFilter.value);document.querySelectorAll('#guideFullTable tbody tr').forEach(r=>r.hidden=q&&!fold(r.textContent).includes(q));};
 }
 
 function render(){
