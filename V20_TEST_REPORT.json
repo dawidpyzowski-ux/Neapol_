@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-10",
+  "viewport": "390x844",
+  "pageErrors": 0,
+  "note": "External OpenStreetMap tile requests returned 403 in the sandbox; Leaflet containers and markers initialized correctly. This is an environment restriction, not an application exception.",
+  "coffeeTabs": 3,
+  "guideCards": 14,
+  "guideRatingBlocks": 14,
+  "nearbyBakeryCards": 7,
+  "nearbyBakeryMapInitialized": true,
+  "nearbyBakeryUnconfirmedRatings": 1,
+  "nearbyCafeCards": 5,
+  "nearbyCafeMapInitialized": true,
+  "nearbyCafeOrder": [
+    "Giovanni Scaturchio",
+    "Centrale del Caffè",
+    "Caffè Letterario Intra Moenia",
+    "Caffè Ciorfito",
+    "Bar Nilo"
+  ],
+  "gfCards": 122,
+  "gfMapInitialized": true,
+  "gfSortPresent": true,
+  "gfPlaceTypeFilterPresent": true,
+  "gfFoodFilterPresent": true,
+  "transportAssistantPresent": true,
+  "celiacCardPresent": true,
+  "versionLabel": "v20",
+  "javascriptSyntax": "passed",
+  "jsonSyntax": "passed"
+}

@@ -23,7 +23,7 @@ const AREA={all:"Wszędzie",centrum:"Centro Storico",toledo:"Toledo / Plebiscito
 const store=(k,def)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||def}catch(e){return def}};
 const TT=window.NAPOLI_TRANSPORT||{meta:{},links:{},itemCards:{},sections:[]};
 const GD=window.NAPOLI_GUIDES||{rows:[],positiveCount:0,checked:'',lookup:()=>({michelin:null,michelinStatus:'Niepotwierdzone',michelinUrl:'#',gaultStatus:'Brak danych',gaultUrl:'#'})};
-const CD=window.NAPOLI_CAFES||{checked:'',areas:[],guide:[],nearby:[],salernoClosedTuesday:[]};
+const CD=window.NAPOLI_CAFES||{checked:'',ratingsNote:'',areas:[],guide:[],homeCafes:[],nearby:[],salernoClosedTuesday:[]};
 const plInt=n=>new Intl.NumberFormat('pl-PL').format(Number(n)||0);
 function gmFor(g,all){
   const live=all&&all[g.id];
@@ -572,13 +572,19 @@ function renderGF(){
   bindRefresh();
 }
 
-/* ---------- v19: KAWA I WYPIEKI ---------- */
+/* ---------- v20: KAWA, WYPIEKI, MAPA I OCENY GOOGLE ---------- */
+function googleRatingHTML(p){
+  if(p.rating==null||p.reviews==null) return `<div class="google-rating google-unconfirmed"><b>⭐ Google Maps:</b> brak potwierdzonego snapshotu średniej i liczby opinii (${esc(p.ratingChecked||CD.checked||'brak daty')}). Otwórz kartę lokalu, aby sprawdzić aktualny wynik.</div>`;
+  const src=p.ratingSource?` · <a target="_blank" rel="noopener" href="${esc(p.ratingSource)}">źródło oceny</a>`:'';
+  return `<div class="google-rating"><b>⭐ Google ${oneDec(p.rating)}</b><span>💬 ${plInt(p.reviews)} opinii</span><small>snapshot ${esc(p.ratingChecked||CD.checked)}${src}</small></div>`;
+}
 function coffeeCard(p,st){
   return `<article class="coffee-card ${st[p.id]?'done':''}">
    <div class="coffee-head"><input type="checkbox" data-cafe-id="${esc(p.id)}" ${st[p.id]?'checked':''} aria-label="Odwiedzone">
     <div><div class="title">${p.iconic?'⭐ ':''}${esc(p.n)}</div><div class="place">${esc(p.kind)} · 📍 ${esc(p.address)}</div></div></div>
    <div class="tags"><span class="tag coffee-hours">🕒 ${esc(p.hours)}</span>${p.iconic?'<span class="tag coffee-iconic">kultowe / wyróżniające się</span>':'<span class="tag coffee-practical">praktyczny przystanek</span>'}</div>
-   <div class="known-for"><b>☕ Z czego słynie</b>${esc(p.known)}</div>
+    ${googleRatingHTML(p)}
+    <div class="known-for"><b>☕ Z czego słynie</b>${esc(p.known)}</div>
    <div class="coffee-fit"><b>Jak pasuje do planu:</b> ${esc(p.fit)}</div>
    <div class="btns"><a class="btn" target="_blank" rel="noopener" href="${gPlace(p.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" rel="noopener" href="${gRoute(p.q,'walking')}">🧭 Trasa</a><a class="btn alt" target="_blank" rel="noopener" href="${esc(p.source)}">Źródło / godziny</a></div>
   </article>`;
@@ -588,9 +594,22 @@ function nearbyBakeryCard(p,st){
    <div class="coffee-head"><input type="checkbox" data-cafe-id="${esc(p.id)}" ${st[p.id]?'checked':''} aria-label="Odwiedzone">
     <div><div class="title">${esc(p.n)}</div><div class="place">📍 ${esc(p.address)}</div><div class="coffee-priority">${esc(p.priority)}</div></div></div>
    <div class="walk-from-home">🚶 <b>Od noclegu:</b> ${esc(p.walk)}</div>
-   <div class="meta">🕒 <b>Godziny:</b> ${esc(p.hours)}</div>
+    <div class="meta">🕒 <b>Godziny:</b> ${esc(p.hours)}</div>
+    ${googleRatingHTML(p)}
    <div class="bakery-products"><div><b>🥐 Słodkie</b>${esc(p.sweet)}</div><div><b>🥨 Wytrawne</b>${esc(p.savory)}</div></div>
    <div class="btns"><a class="btn" target="_blank" rel="noopener" href="${gPlace(p.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" rel="noopener" href="${gRouteFrom(HOME.q,p.q,'walking')}">🏠 Trasa z noclegu</a><a class="btn alt" target="_blank" rel="noopener" href="${esc(p.source)}">Źródło / godziny</a></div>
+  </article>`;
+}
+function homeCafeCard(p,st){
+  return `<article class="coffee-card home-cafe-card ${st[p.id]?'done':''}">
+    <div class="coffee-head"><input type="checkbox" data-cafe-id="${esc(p.id)}" ${st[p.id]?'checked':''} aria-label="Odwiedzone">
+     <div><div class="title">${p.iconic?'⭐ ':''}${esc(p.n)}</div><div class="place">${esc(p.kind)} · 📍 ${esc(p.address)}</div></div></div>
+    <div class="walk-from-home">🚶 <b>Od noclegu:</b> ${esc(p.walk)}</div>
+    <div class="meta">🕒 <b>Godziny:</b> ${esc(p.hours)}</div>
+    ${googleRatingHTML(p)}
+    <div class="known-for"><b>☕ Z czego słynie</b>${esc(p.known)}</div>
+    <div class="coffee-fit"><b>Dlaczego na liście:</b> ${esc(p.fit)}</div>
+    <div class="btns"><a class="btn" target="_blank" rel="noopener" href="${gPlace(p.q)}">📍 Google Maps</a><a class="btn alt" target="_blank" rel="noopener" href="${gRouteFrom(HOME.q,p.q,'walking')}">🏠 Trasa z noclegu</a><a class="btn alt" target="_blank" rel="noopener" href="${esc(p.source)}">Źródło / godziny</a></div>
   </article>`;
 }
 function bindCoffeeChecks(box,st){
@@ -602,24 +621,35 @@ function bindCoffeeChecks(box,st){
 }
 function renderCoffee(){
   const box=document.getElementById('foodBody'),st=store('cafesDone',{});
-  if(!CD.guide.length&&!CD.nearby.length){box.innerHTML='<div class="info i-rem">Brak danych kawiarni w tej paczce.</div>';return;}
-  const switcher=`<div class="coffee-switch"><button data-cm="guide" class="${cafeMode==='guide'?'active':''}">☕ Kultowe kawiarnie</button><button data-cm="nearby" class="${cafeMode==='nearby'?'active':''}">🥐 Rano koło domu</button></div>`;
+  if(!CD.guide.length&&!CD.nearby.length&&!(CD.homeCafes||[]).length){box.innerHTML='<div class="info i-rem">Brak danych kawiarni w tej paczce.</div>';return;}
+  const switcher=`<div class="coffee-switch"><button data-cm="guide" class="${cafeMode==='guide'?'active':''}">☕ Kultowe kawiarnie</button><button data-cm="nearby" class="${cafeMode==='nearby'?'active':''}">🥐 Rano koło domu</button><button data-cm="home" class="${cafeMode==='home'?'active':''}">📍 Kawiarnie obok</button></div>`;
   if(cafeMode==='nearby'){
     box.innerHTML=`<h1>🥐 Poranne wypieki na wynos</h1>
-     <div class="info i-gf"><b>Nocleg: Largo Proprio d'Avellino 4</b>Najbardziej praktyczne: <b>Ciorfito</b> na kawę + słodkie + prostą pizzę, <b>Coppola</b> po wytrawne pieczywo i <b>Capparelli</b> po klasyczne słodkości. Czasy i metry są wyraźnie oznaczonym szacunkiem z punktów adresowych; przycisk trasy uruchamia aktualny routing pieszy z noclegu.</div>
-     ${switcher}${CD.nearby.map(p=>nearbyBakeryCard(p,st)).join('')}`;
+      <div class="info i-gf"><b>Nocleg: Largo Proprio d'Avellino 4</b>Najbardziej praktyczne: <b>Ciorfito</b> na kawę + słodkie + prostą pizzę, <b>Coppola</b> po wytrawne pieczywo i <b>Capparelli</b> po klasyczne słodkości. Czasy i metry są wyraźnie oznaczonym szacunkiem z punktów adresowych; przycisk trasy uruchamia aktualny routing pieszy z noclegu.<br><b>Oceny:</b> ${esc(CD.ratingsNote||'sprawdź datę na karcie')} Jeśli snapshotu nie udało się potwierdzić, karta mówi o tym wprost.</div>
+      ${switcher}${mapHTML('nearbyBakeryMap',false)}${CD.nearby.map(p=>nearbyBakeryCard(p,st)).join('')}`;
     bindCoffeeChecks(box,st);
+    const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(CD.nearby.filter(p=>p.lat!=null&&p.lng!=null).map(p=>({lat:p.lat,lng:p.lng,label:'🥐',cls:'bakery',popup:`<b>${esc(p.n)}</b><br>${esc(p.address)}${p.rating!=null?`<br>⭐ Google ${oneDec(p.rating)} · ${plInt(p.reviews)} opinii`:''}<br><a href="${gPlace(p.q)}" target="_blank">📍 Google Maps</a>`})));
+    makeMap('nearbyBakeryMap',pts,{interactive:true,line:false}); bindRefresh();
+  }else if(cafeMode==='home'){
+    const list=(CD.homeCafes||[]).slice().sort((a,b)=>(b.reviews||0)-(a.reviews||0));
+    box.innerHTML=`<h1>📍 Dobra kawa blisko domu</h1>
+      <div class="cost">${list.length} miejsc · Google ≥ 4,2 · kolejność wg liczby opinii</div>
+      <div class="info i-gf"><b>Jak wybrano:</b> tylko miejsca w krótkim spacerze od Largo Proprio d'Avellino 4, ze średnią Google co najmniej 4,2 i potwierdzoną liczbą opinii. To kompromis „blisko i dobrze”, a nie ranking całego Neapolu. <b>Ciorfito</b> i <b>Bar Nilo</b> są najlepsze na bardzo wczesny start; <b>Intra Moenia</b> dopiero od 10:00.<br><b>Dane:</b> ${esc(CD.ratingsNote||'sprawdź datę na karcie')}</div>
+      ${switcher}${mapHTML('homeCafeMap',false)}${list.map(p=>homeCafeCard(p,st)).join('')}`;
+    bindCoffeeChecks(box,st);
+    const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(p=>({lat:p.lat,lng:p.lng,label:'☕',cls:'coffee',popup:`<b>${esc(p.n)}</b><br>⭐ Google ${oneDec(p.rating)} · ${plInt(p.reviews)} opinii<br>${esc(p.walk)}<br><a href="${gPlace(p.q)}" target="_blank">📍 Google Maps</a>`})));
+    makeMap('homeCafeMap',pts,{interactive:true,line:false}); bindRefresh();
   }else{
     const areas=CD.areas.length?CD.areas:[['all','Wszystkie']];
     const list=cafeArea==='all'?CD.guide:CD.guide.filter(p=>p.area===cafeArea);
     box.innerHTML=`<h1>☕ Kawa i kultowe kawiarnie</h1>
-     <div class="cost">${CD.guide.length} sprawdzonych punktów · dane i godziny: ${esc(CD.checked)}</div>
-     <div class="info i-gf"><b>Co tu jest, a czego nie ma</b>Lista łączy miejsca kultowe z uczciwie oznaczonymi punktami praktycznymi w Pompejach, Paestum i Salerno. Jeśli źródła godzin się różnią, karta pokazuje rozbieżność zamiast zgadywać. Przed dłuższym objazdem otwórz Google Maps.</div>
+      <div class="cost">${CD.guide.length} sprawdzonych punktów · dane i godziny: ${esc(CD.checked)}</div>
+      <div class="info i-gf"><b>Co tu jest, a czego nie ma</b>Lista łączy miejsca kultowe z uczciwie oznaczonymi punktami praktycznymi w Pompejach, Paestum i Salerno. Jeśli źródła godzin się różnią, karta pokazuje rozbieżność zamiast zgadywać. Przed dłuższym objazdem otwórz Google Maps.<br><b>Oceny:</b> ${esc(CD.ratingsNote||'sprawdź datę na karcie')} Niepotwierdzone wyniki nie są zgadywane.</div>
      ${switcher}<div class="cats coffee-areas">${areas.map(([k,v])=>`<button data-ca="${esc(k)}" class="${cafeArea===k?'active':''}">${esc(v)}</button>`).join('')}</div>
      ${mapHTML('coffeeMap',false)}${list.map(p=>coffeeCard(p,st)).join('')}
      ${cafeArea==='salerno'&&CD.salernoClosedTuesday.length?`<div class="info i-rem"><b>We wtorek nie planuj:</b>${CD.salernoClosedTuesday.map(x=>`<br>• ${esc(x)}`).join('')}</div>`:''}`;
     bindCoffeeChecks(box,st);
-    const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(p=>({lat:p.lat,lng:p.lng,label:'☕',cls:p.iconic?'coffee':'coffee-practical',popup:`<b>${esc(p.n)}</b><br>${esc(p.address)}<br>${esc(p.hours)}<br><a href="${gPlace(p.q)}" target="_blank">📍 Google Maps</a>`})));
+    const pts=[{lat:HOME.lat,lng:HOME.lng,label:'🏠',cls:'home',popup:`<b>${esc(HOME.name)}</b>`}].concat(list.map(p=>({lat:p.lat,lng:p.lng,label:'☕',cls:p.iconic?'coffee':'coffee-practical',popup:`<b>${esc(p.n)}</b><br>${esc(p.address)}${p.rating!=null?`<br>⭐ Google ${oneDec(p.rating)} · ${plInt(p.reviews)} opinii`:'<br>⭐ Google: brak potwierdzonego snapshotu'}<br>${esc(p.hours)}<br><a href="${gPlace(p.q)}" target="_blank">📍 Google Maps</a>`})));
     makeMap('coffeeMap',pts,{interactive:true,line:false}); bindRefresh();
   }
   box.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{cafeMode=b.dataset.cm;localStorage.setItem('cafeMode',cafeMode);render();});
@@ -717,7 +747,7 @@ function renderMore(){
     `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
      ${awardAuditHTML()}
      ${guideAuditHTML()}
-     <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v19 · baza: pełna v18 · 122 lokale GF · nowa karta „Kawa”: kultowe kawiarnie na trasie i poranne piekarnie koło noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
+     <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v20 · baza: pełna v19 · 122 lokale GF · karta „Kawa”: kultowe kawiarnie, potwierdzone snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
   const guideFilter=document.getElementById('guideFilter'); if(guideFilter) guideFilter.oninput=()=>{const q=fold(guideFilter.value);document.querySelectorAll('#guideFullTable tbody tr').forEach(r=>r.hidden=q&&!fold(r.textContent).includes(q));};
   const weatherRefresh=document.getElementById('weatherRefresh'); if(weatherRefresh) weatherRefresh.onclick=()=>refreshWeather(true);

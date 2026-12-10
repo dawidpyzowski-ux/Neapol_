@@ -1,0 +1,35 @@
+{
+  "version": "v20",
+  "base": "neapol-pwa-v19-github-pages.zip",
+  "date": "2026-12-10",
+  "planChanged": false,
+  "gfPlacesExpected": 122,
+  "coffeeGuidePlaces": 14,
+  "nearbyMorningPlaces": 7,
+  "nearbyGoodCafes": 5,
+  "nearbyCafeThreshold": {
+    "minimumGoogleRating": 4.2,
+    "sort": "googleReviewCountDescending"
+  },
+  "coffeeGuideConfirmedGoogleRatings": 14,
+  "nearbyMorningConfirmedGoogleRatings": 6,
+  "nearbyMorningUnconfirmedGoogleRatings": 1,
+  "ratingSnapshotDefault": "2026-12-10",
+  "ratingSnapshotException": "Leopoldo Cafebar - Senza Glutine: 2026-12-08 Google Maps export already stored in the PWA dataset",
+  "newFiles": ["README_WDROZENIE_V20.md", "V20_AUDIT.json", "V20_TEST_REPORT.json"],
+  "modifiedFiles": ["app.js", "cafes.js", "style.css", "index.html", "sw.js", "README.md", "CAFE_BAKERY_AUDIT.md"],
+  "iconsIncluded": false,
+  "expectedRegression": {
+    "versionLabel": "v20",
+    "serviceWorkerCache": "napoli-v20-coffee-ratings-maps",
+    "bakeryMap": true,
+    "nearbyCafeMap": true,
+    "offlineCoffeeView": true,
+    "gfCountMentioned": 122,
+    "gfSortPresent": true,
+    "gfPlaceTypeFilterPresent": true,
+    "gfFoodFilterPresent": true,
+    "transportAssistantPresent": true,
+    "celiacCardPresent": true
+  }
+}

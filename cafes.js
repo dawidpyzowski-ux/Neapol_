@@ -1,7 +1,8 @@
-// Neapol PWA v19 – kawa, kultowe kawiarnie i poranne wypieki.
+// Neapol PWA v20 – kawa, kultowe kawiarnie, oceny Google i poranne wypieki.
 // Research: 10.12.2026. Godziny są snapshotem i mogą zmienić się sezonowo.
 window.NAPOLI_CAFES = {
   checked: '10.12.2026',
+  ratingsNote: 'Oceny Google: snapshot z 10.12.2026; Leopoldo: zapis Google Maps z 08.12.2026. Liczby zmieniają się na bieżąco.',
   areas: [
     ['all','Wszystkie'],['centro','Centro Storico'],['vomero','Vomero'],
     ['toledo','Toledo / Plebiscito'],['lungomare','Lungomare'],
@@ -14,6 +15,7 @@ window.NAPOLI_CAFES = {
       known:'krótkie neapolitańskie espresso, cappuccino, cornetti i brioche; ma też prostą ofertę wytrawną, m.in. pizzę margheritę',
       hours:'codziennie 06:30–20:00',
       fit:'Bardzo blisko noclegu; dobry pierwszy bar rano i po drodze na Spaccanapoli.',
+       rating:4.4, reviews:1559, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Caffe-ciorfito-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://caffeciorfito.shop/'
     },
     {
@@ -22,6 +24,7 @@ window.NAPOLI_CAFES = {
       known:'ministeriale, babà, pastiera, sfogliatella i kawa przy barze',
       hours:'codziennie 08:00–21:00 (wg miejskiego zestawienia InfoPoint Napoli)',
       fit:'Jest już w sobotnim planie na śniadanie; to najbardziej naturalny przystanek podczas Spaccanapoli.',
+       rating:4.3, reviews:6543, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Scaturchio-Naples-2', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://www.infopoint.napoli.it/pasticcerie-di-napoli/'
     },
     {
@@ -30,6 +33,7 @@ window.NAPOLI_CAFES = {
       known:'bardzo mocne espresso Passalacqua w rozgrzanej filiżance; standardowo bywa słodzone – powiedz „senza zucchero”, jeśli chcesz bez cukru',
       hours:'Pn–Sb 07:00–20:30, Nd 08:00–14:30; przewodnik 2026 podaje otwarcie 06:30 – rano sprawdź kartę lokalu',
       fit:'Najlepiej przy Piazza Dante / Port’Alba, bez specjalnego objazdu.',
+       rating:3.9, reviews:698, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Mexico-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://explore.napoli.it/bar/caffe-mexico/'
     },
     {
@@ -38,6 +42,7 @@ window.NAPOLI_CAFES = {
       known:'pierwszy specialty café w Neapolu; ziarna jakości specialty i alternatywne metody obok włoskiego espresso',
       hours:'Czw, Pt i Nd 10:00–15:00; Sb 10:00–17:00; Pn–Śr brak potwierdzonych godzin / prawdopodobnie zamknięte',
       fit:'Pasuje w sobotę na Vomero, ale trzeba zdążyć przed 17:00.',
+       rating:4.6, reviews:753, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Ventimetriquadri-Specialty-Coffee-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://www.coffeeinsurrection.com/coffee-shops/italy/naples/ventimetriquadri-specialty-coffee/'
     },
     {
@@ -46,6 +51,7 @@ window.NAPOLI_CAFES = {
       known:'salony Liberty z 1860 r., espresso przy barze, babà, sfogliatella i pastiera; płaci się przede wszystkim za historyczne wnętrze',
       hours:'oficjalny listing: Pn–Pt i Nd 08:00–00:00, Sb 08:00–01:00; przewodnik 2026 podaje 07:00–01:00 – rano sprawdź',
       fit:'Idealnie między Galleria Umberto I a Piazza del Plebiscito w poniedziałek.',
+       rating:3.9, reviews:15798, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Gran-Caffe-Gambrinus-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'http://grancaffegambrinus.shop/'
     },
     {
@@ -54,6 +60,7 @@ window.NAPOLI_CAFES = {
       known:'caffè alla nocciola, krótkie espresso i sfogliatella podawana rano na ciepło',
       hours:'Pn–Pt i Nd 06:00–00:00, Sb 06:00–01:30',
       fit:'Kilka kroków od Gambrinusa; wybierz jedno z nich, nie trzeba robić dwóch pełnych postojów.',
+       rating:3.4, reviews:2267, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Il-vero-bar-del-professore-Naples-3', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'http://www.ilverobardelprofessore.com/'
     },
     {
@@ -62,6 +69,7 @@ window.NAPOLI_CAFES = {
       known:'gorąca sfogliatella riccia i frolla, babà i Santa Rosa; to kiosk bez stolików',
       hours:'codziennie 08:00–21:00 (przewodnik zaktualizowany 30.09.2026)',
       fit:'Najlepsza szybka opcja na wynos podczas przejścia przez Galleria Umberto I.',
+       rating:4.6, reviews:1627, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Sfogliatella-Mary-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://explore.napoli.it/bar/sfogliatella-mary/'
     },
     {
@@ -70,6 +78,7 @@ window.NAPOLI_CAFES = {
       known:'ciepła graffa, kawa, gelato i taras z widokiem na zatokę',
       hours:'codziennie 06:45–03:00, w sobotę do 04:00',
       fit:'Kultowe, ale leży przy Mergellinie – wyraźny objazd na zachód względem planowanej trasy Plebiscito–Castel dell’Ovo.',
+       rating:4.3, reviews:12424, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Chalet-Ciro-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://www.chaletciro1952.com/sedi/mergellina/'
     },
     {
@@ -78,6 +87,7 @@ window.NAPOLI_CAFES = {
       known:'neapolitańskie wypieki, lievitati, lody, kawa, torty i wyroby wytrawne',
       hours:'codziennie 06:00–00:00',
       fit:'Między sanktuarium a wykopaliskami; dobry postój, jeśli plan Wezuwiusza pozwoli.',
+       rating:4.2, reviews:2531, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/De-Vivo-Boscoreale', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://www.lapasticceriadevivo.it/'
     },
     {
@@ -86,6 +96,7 @@ window.NAPOLI_CAFES = {
       known:'wczesna kawa i szybkie śniadanie przy sanktuarium; praktyczny punkt, nie kawiarnia-destynacja',
       hours:'codziennie 06:00–02:00',
       fit:'Dobre awaryjne miejsce, jeśli potrzebujecie kawy przed lub po wykopaliskach.',
+       rating:3.5, reviews:1826, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Grand-Bar-del-Santuario-di-Nina-Pietro-Pompeii', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://barsantuario.shop/'
     },
     {
@@ -94,6 +105,7 @@ window.NAPOLI_CAFES = {
       known:'kawa i gelato obok muzeum; to praktyczny przystanek, nie potwierdzona „kultowa kawiarnia”',
       hours:'źródła są sprzeczne: 09:00–19:00 (Wt–Sb) albo 10:00–00:00; Nd 09:00–12:30 lub 10:00–00:00; Pn zamknięte – sprawdź tego dnia',
       fit:'Najbliżej muzeum i świątyń; traktuj jako plan B, nie jako główny cel.',
+       rating:3.5, reviews:491, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Ristorante-Museo-Paestum', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'http://www.gelateriamuseo.com/'
     },
     {
@@ -102,6 +114,7 @@ window.NAPOLI_CAFES = {
       known:'rzemieślnicze ciasta i wypieki, kawa, pizza oraz widok na morze',
       hours:'Pn i Śr–Nd 06:00–00:00, Wt 06:00–14:00, Sb do 01:00',
       fit:'We wtorek działa tylko do 14:00 – pasuje przy wcześniejszym wejściu do Vietri, nie wieczorem.',
+       rating:4.4, reviews:839, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.com/Russo-Cafe-Pasticceria-Vietri-Sul-Mare', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://www.russoamalficoastvietri.it/'
     },
     {
@@ -110,6 +123,7 @@ window.NAPOLI_CAFES = {
       known:'kawa i szybki przystanek na głównej ulicy starego miasta; praktyczny podczas Duomo i Luci d’Artista',
       hours:'Pn–Pt 07:30–00:00, Sb 08:00–02:00, Nd 08:00–23:00',
       fit:'Otwarte we wtorek i dokładnie na Waszej trasie przez Via dei Mercanti.',
+       rating:4.2, reviews:113, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/I-Mercanti-Salerno', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://www.google.com/maps/search/?api=1&query=Caff%C3%A8%20dei%20Mercanti%2C%20Via%20dei%20Mercanti%2C%20Salerno'
     },
     {
@@ -118,7 +132,45 @@ window.NAPOLI_CAFES = {
       known:'espresso i szybkie śniadanie przy głównym deptaku, blisko dworca',
       hours:'Pn–Pt i Nd 06:30–23:00, Sb 06:30–01:00',
       fit:'Najwygodniejszy po przyjeździe lub przed pociągiem. Historyczne Pantaleone i Romolo są we wtorek zamknięte.',
+       rating:3.9, reviews:911, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Bar-Moka-Salerno-2', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'http://www.barmokasalerno.it/'
+    }
+  ],
+  homeCafes: [
+    {
+      id:'home-scaturchio', n:'Giovanni Scaturchio', kind:'historyczna cukiernia i kawiarnia', iconic:true,
+      address:'Piazza San Domenico Maggiore 19, Napoli', q:'Pasticceria Scaturchio, Piazza San Domenico Maggiore 19, Napoli', lat:40.848600, lng:14.254700,
+      walk:'ok. 8–10 min / ok. 700 m – szacunek; sprawdź trasę na żywo', hours:'codziennie 08:00–21:00',
+      known:'ministeriale, babà, pastiera, sfogliatella i kawa przy barze', fit:'Najwięcej potwierdzonych opinii Google wśród dobrych kawiarni blisko noclegu; sensowny wybór na pełne śniadanie.',
+      rating:4.3, reviews:6543, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Scaturchio-Naples-2', ratingSourceLabel:'Restaurant Guru – sekcja Google', source:'https://www.infopoint.napoli.it/pasticcerie-di-napoli/'
+    },
+    {
+      id:'home-centrale', n:'Centrale del Caffè', kind:'espresso bar / pasticceria', iconic:true,
+      address:'Via Benedetto Croce 16, Napoli', q:'Centrale del Caffè, Via Benedetto Croce 16, Napoli', lat:40.847900, lng:14.253600,
+      walk:'ok. 9–11 min / ok. 850 m – szacunek; sprawdź trasę na żywo', hours:'zwykle 07:00–20:00; we wtorek od 07:30, w sobotę do 21:00',
+      known:'rzemieślnicze espresso, świeże cornetti i sfogliatelle na Spaccanapoli', fit:'Bardzo dobry balans: wysoka ocena, dużo opinii i nadal krótki spacer od domu.',
+      rating:4.4, reviews:1666, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Centrale-del-Caffe-Naples-5', ratingSourceLabel:'Restaurant Guru – sekcja Google', source:'http://www.centraledelcaffe.it/'
+    },
+    {
+      id:'home-intra', n:'Caffè Letterario Intra Moenia', kind:'kawiarnia literacka / bar', iconic:true,
+      address:'Piazza Bellini 67, Napoli', q:'Caffè Letterario Intra Moenia, Piazza Bellini 67, Napoli', lat:40.850080, lng:14.252340,
+      walk:'ok. 9–11 min / ok. 800 m – szacunek; sprawdź trasę na żywo', hours:'codziennie 10:00–02:00',
+      known:'kawa na Piazza Bellini, książki i dłuższy odpoczynek przy stoliku', fit:'Dobra na późniejszą kawę, nie na wczesne śniadanie – otwiera się dopiero około 10:00.',
+      rating:4.2, reviews:1651, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Intra-Moenia-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google', source:'https://www.intramoenia.it/caffe-letterario/'
+    },
+    {
+      id:'home-ciorfito', n:'Caffè Ciorfito', kind:'kawiarnia / śniadanie', iconic:true,
+      address:'Via San Biagio dei Librai 90/91, Napoli', q:'Caffè Ciorfito, Via San Biagio dei Librai 90, Napoli', lat:40.849590, lng:14.259084,
+      walk:'ok. 4–6 min / ok. 350 m – szacunek; sprawdź trasę na żywo', hours:'codziennie 06:30–20:00',
+      known:'mocne espresso, cappuccino, cornetti i brioche; także prosta oferta słona', fit:'Najbliższy z tej selekcji i najlepszy na szybkie espresso albo śniadanie od 06:30.',
+      rating:4.4, reviews:1559, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Caffe-ciorfito-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google', source:'https://caffeciorfito.shop/'
+    },
+    {
+      id:'home-nilo', n:'Bar Nilo', kind:'kultowy bar espresso', iconic:true,
+      address:'Via San Biagio dei Librai 129, Napoli', q:'Bar Nilo, Via San Biagio dei Librai 129, Napoli', lat:40.848724, lng:14.256404,
+      walk:'ok. 6–8 min / ok. 550 m – szacunek; sprawdź trasę na żywo', hours:'codziennie 06:00–20:00',
+      known:'espresso i małe sanktuarium Maradony; bardzo neapolitański klimat, brioche i szybkie śniadanie', fit:'Najwcześniej otwarty i blisko; mniej opinii niż liderzy, ale nadal dobra średnia Google.',
+      rating:4.3, reviews:680, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Bar-Nilo-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google', source:'https://www.facebook.com/bar.nilo/'
     }
   ],
   nearby: [
@@ -128,6 +180,7 @@ window.NAPOLI_CAFES = {
       walk:'ok. 3–5 min / ok. 250 m – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Wt–Nd 07:00–21:00; poniedziałek niewymieniony w aktualnym listingu – przyjmij jako niepotwierdzone / możliwe zamknięcie',
       sweet:'sfogliatella, babà, ciasta i klasyczna pasticceria', savory:'oferta wytrawna nie została potwierdzona w źródłach – idź tu głównie po słodkie',
+       rating:3.7, reviews:1117, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Pasticceria-Capparelli-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://www.facebook.com/Pasticceria-Capparelli-217416791631489/'
     },
     {
@@ -136,6 +189,7 @@ window.NAPOLI_CAFES = {
       walk:'ok. 4–6 min / ok. 350 m – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'codziennie 06:30–20:00',
       sweet:'cornetti i brioche (w tym warianty roślinne), ciastka', savory:'prosta pizza margherita; dostępność innych słonych rzeczy sprawdź rano przy ladzie',
+       rating:4.4, reviews:1559, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Caffe-ciorfito-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://caffeciorfito.shop/'
     },
     {
@@ -144,6 +198,7 @@ window.NAPOLI_CAFES = {
       walk:'ok. 5–7 min / ok. 450 m – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Pn–Sb 08:00–19:30, Nd 09:00–14:00',
       sweet:'wybór słodki nie został potwierdzony – traktuj jako piekarnię', savory:'chleb, pizza z blachy, focaccia i pieczywo na wynos',
+       rating:4.6, reviews:228, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Panetteria-Coppola-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'http://www.anticopanificiocoppola.it/'
     },
     {
@@ -152,6 +207,7 @@ window.NAPOLI_CAFES = {
       walk:'ok. 7–9 min / ok. 600 m – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Wt–Nd 07:00–21:00; Pn zamknięte',
       sweet:'babà al rum i klasyczne desery neapolitańskie', savory:'oferta słona nie została wiarygodnie potwierdzona',
+       rating:4.1, reviews:558, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Capriccio-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://pasticceriacapriccionapoli.it/'
     },
     {
@@ -160,6 +216,7 @@ window.NAPOLI_CAFES = {
       walk:'ok. 10–12 min / ok. 850 m – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Pn–Czw 06:30–21:30, Pt–Nd 06:30–22:30',
       sweet:'sfogliatella riccia i frolla, babà, pastiera, zeppole, graffa', savory:'pizzette, crocchè, panini, taralli i pieczywo; wszystko bez glutenu',
+       rating:4.2, reviews:3521, ratingChecked:'08.12.2026', ratingSource:'https://maps.google.com/?cid=11266253265320554768&hl=it&gl=it', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'http://leopoldoinfante.it/'
     },
     {
@@ -168,6 +225,7 @@ window.NAPOLI_CAFES = {
       walk:'ok. 14–17 min / ok. 1,2 km – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Wt–Nd 06:00–19:30, Pn zamknięte',
       sweet:'gorąca sfogliatella riccia i frolla – główny powód wizyty', savory:'nie jest to polecany punkt po wytrawne śniadanie',
+       rating:4.6, reviews:8043, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Antico-Forno-Attanasio-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'https://www.infopoint.napoli.it/pasticcerie-di-napoli/'
     },
     {
@@ -176,6 +234,7 @@ window.NAPOLI_CAFES = {
       walk:'ok. 14–17 min / ok. 1,1 km – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Pn i Śr–Nd 07:00–22:00, Wt zamknięte',
       sweet:'sfogliatella, babà, pastiera i sezonowe wypieki', savory:'oferta wytrawna nie została potwierdzona',
+       rating:null, reviews:null, ratingChecked:'10.12.2026', ratingSource:null, ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'http://www.carraturo.it/'
     }
   ],

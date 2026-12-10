@@ -27,3 +27,11 @@ Stan researchu: **10.12.2026**.
 - Aktualne wpisy miejsc i przewodniki 2026 dla godzin i adresów: Caffè Mexico, Caffè Ciorfito, Ventimetriquadri, Bar Santuario, Bar Gelateria Museum, Caffè dei Mercanti i Bar Moka.
 
 Pełne adresy źródeł są zapisane przy każdej pozycji w `cafes.js` i dostępne w aplikacji pod przyciskiem `Źródło / godziny`.
+
+## Aktualizacja v20 – 10.12.2026
+
+- Dodano mapę 7 punktów z widoku `Rano koło domu`.
+- Dodano potwierdzone snapshoty Google: średnia, liczba opinii, data i źródło.
+- Potwierdzono obie wartości dla 14/14 kart przewodnika i 6/7 kart porannych; Carraturo pozostaje jawnie bez snapshotu.
+- Dodano 5 kawiarni blisko noclegu, każda z Google ≥ 4,2, kolejność wg liczby opinii: Scaturchio, Centrale del Caffè, Intra Moenia, Ciorfito, Bar Nilo.
+- Źródła ocen są rozdzielone od źródeł godzin. Przycisk Google Maps zawsze otwiera bieżącą kartę lokalu.

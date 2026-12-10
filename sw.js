@@ -1,9 +1,9 @@
 // Podnieś VERSION po każdej zmianie plików (np. napoli-v5), aby iPhone pobrał nową wersję.
-const VERSION='napoli-v19-coffee-bakeries';
+const VERSION='napoli-v20-coffee-ratings-maps';
 const TILE_CACHE='tiles-v5';
 const MAX_TILES=1500;
-const REQUIRED=['./','./index.html','./style.css?v=19-coffee-bakeries','./app.js?v=19-coffee-bakeries','./cafes.js?v=19-coffee-bakeries','./data.js?v=18-safety-weather-awards','./guides.js?v=18-safety-weather-awards','./transport.js?v=18-safety-weather-awards','./places.js?v=18-safety-weather-awards','./leaflet.js?v=12-map-fix','./leaflet.css?v=12-map-fix','./manifest.json?v=10','./gm-export.js?v=2','./gm-import.js?v=10'];
-// Ikony nie sa czescia paczki v19: pozostaja bez zmian w repozytorium.
+const REQUIRED=['./','./index.html','./style.css?v=20-coffee-ratings-maps','./app.js?v=20-coffee-ratings-maps','./cafes.js?v=20-coffee-ratings-maps','./data.js?v=18-safety-weather-awards','./guides.js?v=18-safety-weather-awards','./transport.js?v=18-safety-weather-awards','./places.js?v=18-safety-weather-awards','./leaflet.js?v=12-map-fix','./leaflet.css?v=12-map-fix','./manifest.json?v=10','./gm-export.js?v=2','./gm-import.js?v=10'];
+// Ikony nie sa czescia paczki v20: pozostaja bez zmian w repozytorium.
 const OPTIONAL=['./icons/neapol-icon-180-v10.png','./icons/neapol-icon-192-v10.png','./icons/neapol-icon-512-v10.png'];
 self.addEventListener('install',e=>{
   self.skipWaiting();

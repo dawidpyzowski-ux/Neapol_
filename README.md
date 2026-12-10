@@ -1,6 +1,14 @@
-# Neapol 11–16.12.2026 – PWA v19
+# Neapol 11–16.12.2026 – PWA v20
 
-Wersja v19 została zbudowana bezpośrednio na kompletnej paczce `neapol-pwa-v18-github-pages.zip`. Zachowano 122 lokale GF, dane FMGF i Google, filtry, sortowania, GPS, mapy, TOP 20, check-iny, import/eksport JSON, plan sześciu dni, Transport Assistant, Kartę Celiaka, ważne informacje, pogodę i oznaczenia przewodników/nagród.
+Wersja v20 została zbudowana bezpośrednio na kompletnej paczce `neapol-pwa-v19-github-pages.zip`. Zachowano 122 lokale GF, dane FMGF i Google, filtry, sortowania, GPS, mapy, TOP 20, check-iny, import/eksport JSON, plan sześciu dni, Transport Assistant, Kartę Celiaka, ważne informacje, pogodę i oznaczenia przewodników/nagród.
+
+## Zmiany v20
+
+- Mapa 7 piekarni i cukierni w widoku `Rano koło domu`.
+- Ocena Google i liczba opinii na kartach kawiarni i piekarni, razem z datą snapshotu i źródłem; brakujące dane są oznaczone zamiast zgadywane.
+- Nowy widok `Kawiarnie obok`: 5 dobrych lokali w krótkim spacerze od noclegu, próg Google ≥ 4,2, kolejność według liczby opinii.
+- Mapa pobliskich kawiarni i bezpośrednia trasa piesza z Largo Proprio d'Avellino 4.
+- Nowy cache service workera: `napoli-v20-coffee-ratings-maps`.
 
 ## Zmiany v19
 
@@ -29,7 +37,7 @@ Wersja v19 została zbudowana bezpośrednio na kompletnej paczce `neapol-pwa-v18
 
 ## Kontrola
 
-- `Więcej` pokazuje `v19`.
+- `Więcej` pokazuje `v20`.
 - `Bez glutenu` pokazuje dokładnie 122 lokale.
 - `Kultowe miejsca` zawiera Januarius i łącznie 21 pozycji.
 - Poniedziałek: Sansevero 9:30, MANN 10:30.
@@ -37,7 +45,8 @@ Wersja v19 została zbudowana bezpośrednio na kompletnej paczce `neapol-pwa-v18
 - Środa zawiera stadion i dwa przejazdy L2.
 - Przy przejazdach są odjazdy na żywo i instrukcje biletowe.
 - W `Więcej` jest tabela Michelin/Gault&Millau.
-- `Jedzenie → ☕ Kawa` pokazuje dwa widoki: `Kultowe kawiarnie` i `Rano koło domu`.
+- `Jedzenie → ☕ Kawa` pokazuje trzy widoki: `Kultowe kawiarnie`, `Rano koło domu` i `Kawiarnie obok`.
+- `Rano koło domu` zawiera mapę 7 piekarni/cukierni, a `Kawiarnie obok` mapę 5 wyselekcjonowanych kawiarni.
 
 
 ## Zmiany v18
