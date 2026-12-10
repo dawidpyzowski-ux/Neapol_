@@ -1,0 +1,28 @@
+{
+  "version": "v19",
+  "base": "neapol-pwa-v18-github-pages.zip",
+  "date": "2026-12-10",
+  "planChanged": false,
+  "gfPlacesExpected": 122,
+  "coffeeGuidePlaces": 14,
+  "nearbyMorningPlaces": 7,
+  "areasCovered": ["centro", "vomero", "toledo", "lungomare", "pompeje", "paestum", "vietri", "salerno"],
+  "newFiles": ["cafes.js", "README_WDROZENIE_V19.md", "V19_AUDIT.json", "CAFE_BAKERY_AUDIT.md"],
+  "modifiedFiles": ["app.js", "style.css", "index.html", "sw.js", "README.md"],
+  "iconsIncluded": false,
+  "browserRegression": {
+    "viewport": "390x844",
+    "pageErrors": 0,
+    "coffeeGuideCards": 14,
+    "nearbyBakeryCards": 7,
+    "gfCountMentioned": 122,
+    "gfSortPresent": true,
+    "gfPlaceTypeFilterPresent": true,
+    "gfFoodFilterPresent": true,
+    "transportAssistantPresent": true,
+    "celiacCardPresent": true,
+    "versionLabel": "v19",
+    "serviceWorkerCache": "napoli-v19-coffee-bakeries",
+    "offlineCoffeeView": true
+  }
+}

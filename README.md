@@ -1,6 +1,14 @@
-# Neapol 11–16.12.2026 – PWA v18
+# Neapol 11–16.12.2026 – PWA v19
 
-Wersja v18 została zbudowana na kompletnej paczce v17. v17 została zbudowana bezpośrednio na kompletnej paczce v16 (`neapol-pwa-v16-github-pages.zip`), która była rozszerzeniem pełnej v15. Zachowano 122 lokale GF, dane FMGF i Google, filtry, sortowania, GPS, mapy, TOP 20, check-iny, import/eksport JSON, plan sześciu dni i Transport Assistant.
+Wersja v19 została zbudowana bezpośrednio na kompletnej paczce `neapol-pwa-v18-github-pages.zip`. Zachowano 122 lokale GF, dane FMGF i Google, filtry, sortowania, GPS, mapy, TOP 20, check-iny, import/eksport JSON, plan sześciu dni, Transport Assistant, Kartę Celiaka, ważne informacje, pogodę i oznaczenia przewodników/nagród.
+
+## Zmiany v19
+
+- Nowa karta `Jedzenie → ☕ Kawa` bez dodawania kolejnej pozycji do dolnego menu.
+- 14 sprawdzonych punktów kawowych w obszarach planu: Centro Storico, Vomero, Toledo/Plebiscito, Lungomare, Pompeje, Paestum, Vietri sul Mare i Salerno.
+- Osobny widok `🥐 Rano koło domu`: 7 piekarni/cukierni przy Largo Proprio d'Avellino 4, z godzinami, ofertą słodką/wytrawną, linkiem do Google Maps i trasą pieszą z noclegu.
+- Rozbieżne albo niepotwierdzone godziny są oznaczone wprost; aplikacja nie uzupełnia ich domysłem.
+- Ikony pozostają bez zmian i nie są częścią ZIP-u.
 
 ## Zmiany v17
 
@@ -17,11 +25,11 @@ Wersja v18 została zbudowana na kompletnej paczce v17. v17 została zbudowana b
 1. Rozpakuj ZIP.
 2. Wgraj całą zawartość do katalogu publikowanego przez GitHub Pages i nadpisz istniejące pliki.
 3. Nie usuwaj istniejącego folderu `icons` w repozytorium – zgodnie z bazą v16 ikony pozostają bez zmian i nie są częścią tej paczki.
-4. Po wdrożeniu na iPhonie zamknij PWA i otwórz ponownie. Jeśli nadal widzisz v17, usuń ikonę z ekranu głównego, otwórz stronę w Safari i dodaj ją ponownie.
+4. Po wdrożeniu otwórz stronę w Safari online, odśwież ją i uruchom PWA ponownie. Nie usuwaj PWA ani danych Safari – zapisane check-iny i importy są w `localStorage`.
 
 ## Kontrola
 
-- `Więcej` pokazuje `v18`.
+- `Więcej` pokazuje `v19`.
 - `Bez glutenu` pokazuje dokładnie 122 lokale.
 - `Kultowe miejsca` zawiera Januarius i łącznie 21 pozycji.
 - Poniedziałek: Sansevero 9:30, MANN 10:30.
@@ -29,6 +37,7 @@ Wersja v18 została zbudowana na kompletnej paczce v17. v17 została zbudowana b
 - Środa zawiera stadion i dwa przejazdy L2.
 - Przy przejazdach są odjazdy na żywo i instrukcje biletowe.
 - W `Więcej` jest tabela Michelin/Gault&Millau.
+- `Jedzenie → ☕ Kawa` pokazuje dwa widoki: `Kultowe kawiarnie` i `Rano koło domu`.
 
 
 ## Zmiany v18
