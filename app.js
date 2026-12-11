@@ -1,6 +1,7 @@
 (function(){
 const view=document.getElementById('view'), tabs=document.getElementById('dayTabs');
 let page='plan', dayIdx=0, foodCat=localStorage.getItem('foodCat')||'all', foodMode=localStorage.getItem('foodMode')||'hits', gfLvl='all', gfArea='all';
+let mapMode=localStorage.getItem('mapMode')==='master'?'master':'day', masterSelected=null, masterGeo=null, masterGeoLoading=false, masterGeoError='';
 let gfSort=localStorage.getItem('gfSort')||'default', gfRadius=localStorage.getItem('gfRadius')||'2';
 let gfPlaceType=localStorage.getItem('gfPlaceType')||'all', gfFoodTag=localStorage.getItem('gfFoodTag')||'all';
 let cafeMode=localStorage.getItem('cafeMode')||'guide', cafeArea=localStorage.getItem('cafeArea')||'all';
@@ -370,9 +371,132 @@ function dayPoints(day){
   return pts;
 }
 
+/* ---------- v22: MASTER MAPA WSZYSTKICH ISTNIEJĄCYCH PUNKTÓW ---------- */
+const MASTER_CATEGORIES=[
+  ['home','🏠','Nocleg'],
+  ['attraction','🏛️','Atrakcje'],
+  ['cafe','☕','Kawiarnie'],
+  ['restaurant','🍕','Restauracje'],
+  ['gf','🌾','Bez glutenu'],
+  ['bakery','🥐','Piekarnie'],
+  ['transport','🚆','Transport i logistyka']
+];
+const masterCategory=id=>MASTER_CATEGORIES.find(x=>x[0]===id)||['other','•','Inne'];
+const masterNorm=s=>fold(String(s||'').replace(/\b(napoli|naples|italia|italy)\b/gi,'')).replace(/[^a-z0-9]+/g,' ').trim();
+const masterDistance=(a,b)=>distanceKm({lat:a.lat,lng:a.lng},{lat:b.lat,lng:b.lng});
+function masterInitialSelection(){
+  if(masterSelected) return masterSelected;
+  const allowed=MASTER_CATEGORIES.map(x=>x[0]);
+  try{
+    const saved=JSON.parse(localStorage.getItem('masterMapFiltersV22')||'null');
+    masterSelected=new Set(Array.isArray(saved)?saved.filter(x=>allowed.includes(x)):allowed);
+  }catch(e){masterSelected=new Set(allowed);}
+  return masterSelected;
+}
+function masterSaveSelection(){localStorage.setItem('masterMapFiltersV22',JSON.stringify([...masterInitialSelection()]));}
+function masterPointLabel(p){
+  const order=['home','gf','bakery','cafe','restaurant','attraction','transport'];
+  const id=order.find(x=>p.categories.has(x))||[...p.categories][0]||'other';
+  return masterCategory(id);
+}
+function masterBuildPoints(){
+  const result=[],byQuery=new Map(),byCoord=new Map(),gmAll=store('gm-v1',{});
+  const add=raw=>{
+    const lat=Number(raw.lat),lng=Number(raw.lng); if(!Number.isFinite(lat)||!Number.isFinite(lng)) return;
+    const name=String(raw.name||raw.q||'Punkt'),q=String(raw.q||raw.name||''),nk=masterNorm(name),qk=masterNorm(q);
+    const coordKey=`${lat.toFixed(5)},${lng.toFixed(5)}`;
+    let p=(qk&&byQuery.get(qk))||byCoord.get(coordKey)||null;
+    if(!p&&nk){
+      p=result.find(x=>x._nameKey===nk&&masterDistance(x,{lat,lng})<0.18)||null;
+    }
+    if(!p){
+      p={lat,lng,name,q,href:raw.href||gPlace(q),address:raw.address||'',categories:new Set(),sources:new Set(),_nameKey:nk};
+      result.push(p); byCoord.set(coordKey,p);
+    }
+    if(qk) byQuery.set(qk,p);
+    (raw.categories||[]).forEach(x=>p.categories.add(x));
+    if(raw.source) p.sources.add(raw.source);
+    if(!p.address&&raw.address) p.address=raw.address;
+    if((!p.q||p.q===p.name)&&q) p.q=q;
+    if(raw.href&&(!p.href||p.href===gPlace(p.q))) p.href=raw.href;
+  };
+  add({lat:HOME.lat,lng:HOME.lng,name:HOME.name,q:HOME.q,address:"Largo Proprio d'Avellino 4, Napoli",categories:['home'],source:'Nocleg'});
+  GF.forEach(g=>{
+    const types=gfPlaceTypes(g),cats=['gf'];
+    if(types.includes('bakery')||types.includes('pastry')) cats.push('bakery');
+    if(types.includes('cafe')) cats.push('cafe');
+    if(types.some(x=>['restaurant','pizzeria','street','bar','healthy'].includes(x))) cats.push('restaurant');
+    add({lat:g.lat,lng:g.lng,name:g.n,q:g.q,address:g.a,categories:cats,source:'Bez glutenu',href:gmHref(g,gmFor(g,gmAll))});
+  });
+  const addCafe=(p,cat,source)=>add({lat:p.lat,lng:p.lng,name:p.n,q:p.q,address:p.address,categories:[cat],source});
+  (CD.guide||[]).forEach(p=>addCafe(p,'cafe','Kawa – przewodnik'));
+  (CD.specialty||[]).forEach(p=>addCafe(p,'cafe','Kawa specialty'));
+  (CD.homeCafes||[]).forEach(p=>addCafe(p,'cafe','Kawiarnie blisko noclegu'));
+  (CD.nearby||[]).forEach(p=>addCafe(p,'bakery','Poranne piekarnie'));
+  HITS.forEach(h=>{
+    const text=fold(`${h.cat} ${h.n}`),cats=/kaw|cukiern|pasticcer|caffe|cafe/.test(text)?['cafe']:(/piek|forno|bakery/.test(text)?['bakery']:['restaurant']);
+    add({lat:h.lat,lng:h.lng,name:h.n,q:h.q,address:h.a,categories:cats,source:'Kultowe miejsca'});
+  });
+  GOOGLE_TOP20.forEach(h=>add({lat:h.lat,lng:h.lng,name:h.n,q:h.q,address:h.a,categories:['restaurant'],source:'TOP 20 Google'}));
+  DAYS.forEach(d=>d.items.forEach(it=>{
+    let cat='attraction';
+    if(['Transport','Lot','Logistyka'].includes(it.cat)) cat='transport';
+    else if(it.cat==='Jedzenie') cat=/caff|cafe|kaw|pasticcer|sfogliat|cukiern|bar\b/i.test(`${it.title} ${it.place}`)?'cafe':'restaurant';
+    const placeName=String(it.place||it.title).split(',')[0].trim()||it.title;
+    add({lat:it.lat,lng:it.lng,name:placeName,q:it.q||it.place,address:it.place,categories:[cat],source:`Plan: ${d.short}`});
+  }));
+  return result.sort((a,b)=>a.name.localeCompare(b.name,'pl',{sensitivity:'base'}));
+}
+function masterPopup(p){
+  const cats=[...p.categories].map(id=>{const c=masterCategory(id);return `${c[1]} ${c[2]}`;}).join(' · ');
+  const sources=[...p.sources].join(', ');
+  return `<b>${esc(p.name)}</b>${p.address?`<br>${esc(p.address)}`:''}<br>${esc(cats)}${sources?`<br><small>W aplikacji: ${esc(sources)}</small>`:''}<br><a href="${esc(p.href||gPlace(p.q))}" target="_blank" rel="noopener">📍 Google Maps</a> · <a href="${gRoute(p.q,'walking')}" target="_blank" rel="noopener">🧭 Trasa</a>`;
+}
+function mapModeSwitchHTML(floating){
+  return `<div class="map-mode-switch ${floating?'floating':''}"><button data-map-mode="day" class="${mapMode==='day'?'active':''}">📅 Mapa dnia</button><button data-map-mode="master" class="${mapMode==='master'?'active':''}">🧭 Master mapa</button></div>`;
+}
+function bindMapModeSwitch(){view.querySelectorAll('[data-map-mode]').forEach(b=>b.onclick=()=>{mapMode=b.dataset.mapMode;localStorage.setItem('mapMode',mapMode);render();window.scrollTo(0,0);});}
+function locateMaster(){
+  if(!navigator.geolocation){masterGeoError='Ta przeglądarka nie udostępnia lokalizacji.';render();return;}
+  if(window.isSecureContext===false&&location.hostname!=='localhost'){masterGeoError='Lokalizacja działa tylko przez bezpieczne połączenie HTTPS.';render();return;}
+  masterGeoLoading=true;masterGeoError='';render();
+  navigator.geolocation.getCurrentPosition(pos=>{
+    masterGeo={lat:pos.coords.latitude,lng:pos.coords.longitude,accuracy:pos.coords.accuracy,timestamp:pos.timestamp};
+    masterGeoLoading=false;masterGeoError='';render();
+  },err=>{
+    masterGeoLoading=false;
+    masterGeoError=err.code===1?'Brak zgody na lokalizację. Włącz ją dla Safari / przeglądarki.':(err.code===2?'Nie udało się ustalić pozycji. Sprawdź GPS i internet.':(err.code===3?'Ustalanie pozycji trwało zbyt długo. Spróbuj ponownie.':'Nie udało się pobrać lokalizacji.'));
+    render();
+  },{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
+}
+function renderMasterMap(){
+  view.className='mastermapmode';
+  const selected=masterInitialSelection(),all=masterBuildPoints(),visible=all.filter(p=>[...p.categories].some(x=>selected.has(x)));
+  const categoryCount=id=>all.filter(p=>p.categories.has(id)).length;
+  view.innerHTML=`<div class="master-map-head"><div><h1>🧭 Master mapa</h1><p>Wszystkie punkty z istniejących danych aplikacji – bez dodawania nowych współrzędnych.</p></div></div>
+   ${mapModeSwitchHTML(false)}
+   <section class="master-controls">
+    <div class="master-actions"><button data-master-all>Zaznacz wszystko</button><button data-master-none>Wyczyść</button><span><b>${visible.length}</b> z ${all.length} punktów</span></div>
+    <div class="master-filters">${MASTER_CATEGORIES.map(([id,icon,label])=>`<button data-master-cat="${id}" class="${selected.has(id)?'active':''}" aria-pressed="${selected.has(id)}"><span>${icon}</span>${esc(label)} <small>${categoryCount(id)}</small></button>`).join('')}</div>
+    <div class="master-location"><button class="btn locate" data-master-locate ${masterGeoLoading?'disabled':''}>${masterGeoLoading?'⏳ Ustalam lokalizację…':(masterGeo?'◎ Odśwież moją lokalizację':'◎ Pokaż moją lokalizację')}</button>${masterGeo?`<button class="clear-loc" data-master-clear>Ukryj lokalizację</button>`:''}</div>
+    ${masterGeo?`<div class="nearby-result">Pozycja znaleziona z dokładnością ok. ${Math.round(masterGeo.accuracy||0)} m.</div>`:''}
+    ${masterGeoError?`<div class="geo-error">⚠️ ${esc(masterGeoError)}</div>`:''}
+   </section>
+   ${mapHTML('mastermap',false)}
+   <div class="master-legend">${MASTER_CATEGORIES.map(([id,icon,label])=>`<span class="legend-${id}">${icon} ${esc(label)}</span>`).join('')}</div>`;
+  const pts=visible.map(p=>{const c=masterPointLabel(p);return {lat:p.lat,lng:p.lng,label:c[1],cls:`master-${c[0]}`,popup:masterPopup(p)};});
+  if(masterGeo) pts.unshift({lat:masterGeo.lat,lng:masterGeo.lng,radius:masterGeo.accuracy,label:'●',cls:'me',popup:`<b>Twoja lokalizacja</b><br>Dokładność: ok. ${Math.round(masterGeo.accuracy||0)} m`});
+  makeMap('mastermap',pts,{interactive:true,line:false});bindRefresh();bindMapModeSwitch();
+  view.querySelectorAll('[data-master-cat]').forEach(b=>b.onclick=()=>{selected.has(b.dataset.masterCat)?selected.delete(b.dataset.masterCat):selected.add(b.dataset.masterCat);masterSaveSelection();render();});
+  view.querySelector('[data-master-all]').onclick=()=>{masterSelected=new Set(MASTER_CATEGORIES.map(x=>x[0]));masterSaveSelection();render();};
+  view.querySelector('[data-master-none]').onclick=()=>{masterSelected=new Set();masterSaveSelection();render();};
+  view.querySelector('[data-master-locate]').onclick=locateMaster;
+  const clear=view.querySelector('[data-master-clear]');if(clear)clear.onclick=()=>{masterGeo=null;masterGeoError='';render();};
+}
+
 /* ---------- Nawigacja ---------- */
 function renderTabs(){
-  const show=page==='plan'||page==='map';
+  const show=page==='plan'||(page==='map'&&mapMode==='day');
   tabs.style.display=show?'flex':'none';
   tabs.innerHTML=DAYS.map((d,i)=>`<button class="${i===dayIdx?'active':''} ${d.date===todayISO?'today':''}" data-i="${i}"><b>${d.short}</b>${d.label.split(' ')[1]}</button>`).join('');
   tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{dayIdx=+b.dataset.i;localStorage.setItem('dayIdx',dayIdx);render();});
@@ -472,11 +596,13 @@ function renderPlan(){
 }
 function sizeBig(){ const w=document.getElementById('bigmapwrap'); if(w) w.style.top=document.getElementById('top').getBoundingClientRect().bottom+'px'; }
 function renderMap(){
+  if(mapMode==='master'){renderMasterMap();return;}
   view.className='mapmode';
   view.innerHTML=mapHTML('bigmap',true);
+  document.getElementById('bigmapwrap').insertAdjacentHTML('beforeend',mapModeSwitchHTML(true));
   sizeBig();
   makeMap('bigmap',dayPoints(DAYS[dayIdx]),{interactive:true,line:true});
-  bindRefresh();
+  bindRefresh();bindMapModeSwitch();
 }
 
 /* ---------- BEZ GLUTENU ---------- */
@@ -771,7 +897,7 @@ function renderMore(){
     `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
      ${awardAuditHTML()}
      ${guideAuditHTML()}
-     <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v21 · baza: pełna v20 · 122 lokale GF · karta „Kawa”: specialty coffee i potwierdzone metody przelewowe, kultowe kawiarnie, snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
+      <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v22 · baza: pełna v21 · Master mapa wszystkich istniejących punktów z filtrami, rozróżnieniem ikon, linkami do Google Maps i przyciskiem lokalizacji · 122 lokale GF · karta „Kawa”: specialty coffee i potwierdzone metody przelewowe, kultowe kawiarnie, snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
   const guideFilter=document.getElementById('guideFilter'); if(guideFilter) guideFilter.oninput=()=>{const q=fold(guideFilter.value);document.querySelectorAll('#guideFullTable tbody tr').forEach(r=>r.hidden=q&&!fold(r.textContent).includes(q));};
   const weatherRefresh=document.getElementById('weatherRefresh'); if(weatherRefresh) weatherRefresh.onclick=()=>refreshWeather(true);

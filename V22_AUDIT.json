@@ -1,0 +1,31 @@
+{
+  "version": "v22",
+  "basePackage": "neapol-pwa-v21-github-pages.zip",
+  "feature": "Master mapa wszystkich istniejących punktów",
+  "coordinatePolicy": "Wyłącznie współrzędne obecne w v21; bez nowych lub zgadywanych punktów",
+  "uniquePointsAllFilters": 207,
+  "categoryCounts": {
+    "home": 1,
+    "attractions": 26,
+    "cafes": 34,
+    "restaurants": 98,
+    "glutenFree": 122,
+    "bakeries": 40,
+    "transportAndLogistics": 16
+  },
+  "notes": [
+    "Kategorie mogą się nakładać, dlatego ich suma jest większa niż liczba unikalnych punktów.",
+    "Powtarzające się miejsca są scalane według istniejącej nazwy, zapytania mapowego lub współrzędnych.",
+    "Wszystkie 207 zagregowanych punktów ma prawidłowe współrzędne i link do mapy.",
+    "Folder icons pozostaje poza paczką i nie jest zmieniany."
+  ],
+  "checks": {
+    "javascriptSyntax": "pass",
+    "invalidCoordinates": 0,
+    "missingMapLinks": 0,
+    "gfDatasetCount": 122,
+    "dayPlansCount": 6,
+    "dayPlanItemsCount": 59,
+    "dayPlanItemsWithCoordinates": 59
+  }
+}
