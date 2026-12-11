@@ -22,7 +22,7 @@ window.NAPOLI_CAFES = {
     },
     {
       id:'scaturchio', area:'centro', n:'Giovanni Scaturchio', kind:'historyczna cukiernia i kawiarnia', iconic:true,
-      address:'Piazza San Domenico Maggiore 19, Napoli', q:'Pasticceria Scaturchio, Piazza San Domenico Maggiore 19, Napoli', lat:40.848600, lng:14.254700,
+      address:'Piazza San Domenico Maggiore 19, Napoli', q:'Pasticceria Scaturchio, Piazza San Domenico Maggiore 19, Napoli', lat:40.848250, lng:14.254903,
       known:'ministeriale, babà, pastiera, sfogliatella i kawa przy barze',
       hours:'codziennie 08:00–21:00 (wg miejskiego zestawienia InfoPoint Napoli)',
       fit:'Jest już w sobotnim planie na śniadanie; to najbardziej naturalny przystanek podczas Spaccanapoli.',
@@ -49,7 +49,7 @@ window.NAPOLI_CAFES = {
     },
     {
       id:'gambrinus', area:'toledo', n:'Gran Caffè Gambrinus', kind:'historyczne grand café', iconic:true,
-      address:'Via Chiaia 1, Napoli', q:'Gran Caffè Gambrinus, Via Chiaia 1, Napoli', lat:40.836800, lng:14.248500,
+      address:'Via Chiaia 1, Napoli', q:'Gran Caffè Gambrinus, Via Chiaia 1, Napoli', lat:40.836667, lng:14.248333,
       known:'salony Liberty z 1860 r., espresso przy barze, babà, sfogliatella i pastiera; płaci się przede wszystkim za historyczne wnętrze',
       hours:'oficjalny listing: Pn–Pt i Nd 08:00–00:00, Sb 08:00–01:00; przewodnik 2026 podaje 07:00–01:00 – rano sprawdź',
       fit:'Idealnie między Galleria Umberto I a Piazza del Plebiscito w poniedziałek.',
@@ -67,7 +67,7 @@ window.NAPOLI_CAFES = {
     },
     {
       id:'mary', area:'toledo', n:'Sfogliatella Mary', kind:'kultowe okienko cukiernicze', iconic:true,
-      address:'Galleria Umberto I 66, Napoli', q:'Sfogliatella Mary, Galleria Umberto I 66, Napoli', lat:40.838300, lng:14.249800,
+      address:'Galleria Umberto I 66, Napoli', q:'Sfogliatella Mary, Galleria Umberto I 66, Napoli', lat:40.838490, lng:14.248490,
       known:'gorąca sfogliatella riccia i frolla, babà i Santa Rosa; to kiosk bez stolików',
       hours:'codziennie 08:00–21:00 (przewodnik zaktualizowany 30.09.2026)',
       fit:'Najlepsza szybka opcja na wynos podczas przejścia przez Galleria Umberto I.',
@@ -206,7 +206,7 @@ window.NAPOLI_CAFES = {
   homeCafes: [
     {
       id:'home-scaturchio', n:'Giovanni Scaturchio', kind:'historyczna cukiernia i kawiarnia', iconic:true,
-      address:'Piazza San Domenico Maggiore 19, Napoli', q:'Pasticceria Scaturchio, Piazza San Domenico Maggiore 19, Napoli', lat:40.848600, lng:14.254700,
+      address:'Piazza San Domenico Maggiore 19, Napoli', q:'Pasticceria Scaturchio, Piazza San Domenico Maggiore 19, Napoli', lat:40.848250, lng:14.254903,
       walk:'ok. 8–10 min / ok. 700 m – szacunek; sprawdź trasę na żywo', hours:'codziennie 08:00–21:00',
       known:'ministeriale, babà, pastiera, sfogliatella i kawa przy barze', fit:'Najwięcej potwierdzonych opinii Google wśród dobrych kawiarni blisko noclegu; sensowny wybór na pełne śniadanie.',
       rating:4.3, reviews:6543, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Scaturchio-Naples-2', ratingSourceLabel:'Restaurant Guru – sekcja Google', source:'https://www.infopoint.napoli.it/pasticcerie-di-napoli/'
@@ -243,7 +243,7 @@ window.NAPOLI_CAFES = {
   nearby: [
     {
       id:'near-capparelli', n:'Pasticceria Capparelli', priority:'Najbliżej – słodkie',
-      address:'Via dei Tribunali 327, Napoli', q:'Pasticceria Capparelli, Via dei Tribunali 327, Napoli', lat:40.850890, lng:14.257180,
+      address:'Via dei Tribunali 327, Napoli', q:'Pasticceria Capparelli, Via dei Tribunali 327, Napoli', lat:40.8509133, lng:14.2572317,
       walk:'ok. 3–5 min / ok. 250 m – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Wt–Nd 07:00–21:00; poniedziałek niewymieniony w aktualnym listingu – przyjmij jako niepotwierdzone / możliwe zamknięcie',
       sweet:'sfogliatella, babà, ciasta i klasyczna pasticceria', savory:'oferta wytrawna nie została potwierdzona w źródłach – idź tu głównie po słodkie',
@@ -270,7 +270,7 @@ window.NAPOLI_CAFES = {
     },
     {
       id:'near-capriccio', n:'Pasticceria Bar Al Capriccio', priority:'Kultowe babà',
-      address:'Via Carbonara 39, Napoli', q:'Pasticceria Bar Al Capriccio, Via Carbonara 39, Napoli', lat:40.855030, lng:14.262453,
+      address:'Via Carbonara 39, Napoli', q:'Pasticceria Bar Al Capriccio, Via Carbonara 39, Napoli', lat:40.854990, lng:14.262520,
       walk:'ok. 7–9 min / ok. 600 m – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Wt–Nd 07:00–21:00; Pn zamknięte',
       sweet:'babà al rum i klasyczne desery neapolitańskie', savory:'oferta słona nie została wiarygodnie potwierdzona',
@@ -288,7 +288,7 @@ window.NAPOLI_CAFES = {
     },
     {
       id:'near-attanasio', n:'Antico Forno Attanasio', priority:'Najwcześniej otwarte – sfogliatella',
-      address:'Vico Ferrovia 1/2/3/4, Napoli', q:'Antico Forno delle Sfogliatelle Calde Fratelli Attanasio, Vico Ferrovia, Napoli', lat:40.852900, lng:14.269400,
+      address:'Vico Ferrovia 1/2/3/4, Napoli', q:'Antico Forno delle Sfogliatelle Calde Fratelli Attanasio, Vico Ferrovia, Napoli', lat:40.853184, lng:14.268955,
       walk:'ok. 14–17 min / ok. 1,2 km – szacunek z punktów adresowych; kliknij „Trasa z noclegu”',
       hours:'Wt–Nd 06:00–19:30, Pn zamknięte',
       sweet:'gorąca sfogliatella riccia i frolla – główny powód wizyty', savory:'nie jest to polecany punkt po wytrawne śniadanie',

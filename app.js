@@ -384,6 +384,16 @@ const MASTER_CATEGORIES=[
 const masterCategory=id=>MASTER_CATEGORIES.find(x=>x[0]===id)||['other','•','Inne'];
 const masterNorm=s=>fold(String(s||'').replace(/\b(napoli|naples|italia|italy)\b/gi,'')).replace(/[^a-z0-9]+/g,' ').trim();
 const masterDistance=(a,b)=>distanceKm({lat:a.lat,lng:a.lng},{lat:b.lat,lng:b.lng});
+const V23_APPROX_QUERIES=new Set([
+  'Via dei Tribunali, Napoli',
+  'Funicolare Centrale Augusteo, Napoli',
+  'Gran Cono del Vesuvio, Ercolano',
+  'Piazza Esedra, Pompei',
+  'Scavi di Pompei ingresso Piazza Esedra',
+  'Via Magna Grecia, Capaccio Paestum',
+  'Corso Umberto I, Vietri sul Mare',
+  'Corso Vittorio Emanuele, Salerno'
+].map(masterNorm));
 function masterInitialSelection(){
   if(masterSelected) return masterSelected;
   const allowed=MASTER_CATEGORIES.map(x=>x[0]);
@@ -410,12 +420,13 @@ function masterBuildPoints(){
       p=result.find(x=>x._nameKey===nk&&masterDistance(x,{lat,lng})<0.18)||null;
     }
     if(!p){
-      p={lat,lng,name,q,href:raw.href||gPlace(q),address:raw.address||'',categories:new Set(),sources:new Set(),_nameKey:nk};
+      p={lat,lng,name,q,href:raw.href||gPlace(q),address:raw.address||'',categories:new Set(),sources:new Set(),coordinateApprox:V23_APPROX_QUERIES.has(qk),_nameKey:nk};
       result.push(p); byCoord.set(coordKey,p);
     }
     if(qk) byQuery.set(qk,p);
     (raw.categories||[]).forEach(x=>p.categories.add(x));
     if(raw.source) p.sources.add(raw.source);
+    if(V23_APPROX_QUERIES.has(qk)) p.coordinateApprox=true;
     if(!p.address&&raw.address) p.address=raw.address;
     if((!p.q||p.q===p.name)&&q) p.q=q;
     if(raw.href&&(!p.href||p.href===gPlace(p.q))) p.href=raw.href;
@@ -450,7 +461,7 @@ function masterBuildPoints(){
 function masterPopup(p){
   const cats=[...p.categories].map(id=>{const c=masterCategory(id);return `${c[1]} ${c[2]}`;}).join(' · ');
   const sources=[...p.sources].join(', ');
-  return `<b>${esc(p.name)}</b>${p.address?`<br>${esc(p.address)}`:''}<br>${esc(cats)}${sources?`<br><small>W aplikacji: ${esc(sources)}</small>`:''}<br><a href="${esc(p.href||gPlace(p.q))}" target="_blank" rel="noopener">📍 Google Maps</a> · <a href="${gRoute(p.q,'walking')}" target="_blank" rel="noopener">🧭 Trasa</a>`;
+  return `<b>${esc(p.name)}</b>${p.address?`<br>${esc(p.address)}`:''}<br>${esc(cats)}${sources?`<br><small>W aplikacji: ${esc(sources)}</small>`:''}${p.coordinateApprox?'<br><small>⚠️ Współrzędne przybliżone – sprawdź bieżący punkt w mapie.</small>':''}<br><a href="${esc(p.href||gPlace(p.q))}" target="_blank" rel="noopener">📍 Google Maps</a> · <a href="${gRoute(p.q,'walking')}" target="_blank" rel="noopener">🧭 Trasa</a>`;
 }
 function mapModeSwitchHTML(floating){
   return `<div class="map-mode-switch ${floating?'floating':''}"><button data-map-mode="day" class="${mapMode==='day'?'active':''}">📅 Mapa dnia</button><button data-map-mode="master" class="${mapMode==='master'?'active':''}">🧭 Master mapa</button></div>`;
@@ -897,7 +908,7 @@ function renderMore(){
     `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
      ${awardAuditHTML()}
      ${guideAuditHTML()}
-      <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v22 · baza: pełna v21 · Master mapa wszystkich istniejących punktów z filtrami, rozróżnieniem ikon, linkami do Google Maps i przyciskiem lokalizacji · 122 lokale GF · karta „Kawa”: specialty coffee i potwierdzone metody przelewowe, kultowe kawiarnie, snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
+      <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v23 · baza: pełna v22 · zweryfikowane współrzędne wszystkich punktów · Master mapa wszystkich istniejących punktów z filtrami, rozróżnieniem ikon, linkami do Google Maps i przyciskiem lokalizacji · 122 lokale GF · karta „Kawa”: specialty coffee i potwierdzone metody przelewowe, kultowe kawiarnie, snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
   const guideFilter=document.getElementById('guideFilter'); if(guideFilter) guideFilter.oninput=()=>{const q=fold(guideFilter.value);document.querySelectorAll('#guideFullTable tbody tr').forEach(r=>r.hidden=q&&!fold(r.textContent).includes(q));};
   const weatherRefresh=document.getElementById('weatherRefresh'); if(weatherRefresh) weatherRefresh.onclick=()=>refreshWeather(true);

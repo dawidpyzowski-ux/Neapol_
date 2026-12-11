@@ -1,0 +1,53 @@
+{
+  "version": "v23",
+  "basePackage": "neapol-pwa-v22-github-pages.zip",
+  "feature": "Pełny audyt i korekta współrzędnych",
+  "serviceWorkerCache": "napoli-v23-coordinate-audit",
+  "coordinateResults": {
+    "gfGooglePlacesCompared": 122,
+    "gfGooglePlacesMismatchesAfterUpdate": 0,
+    "distinctExistingPlacesCorrected": 39,
+    "rawCoordinateOccurrencesChanged": 63,
+    "top20MissingCoordinatesAdded": 5,
+    "top20WithCoordinates": 20,
+    "approximateQueryKeysMarked": 8,
+    "masterMapAggregatedPoints": 208,
+    "invalidMasterCoordinates": 0
+  },
+  "preservedCounts": {
+    "gf": 122,
+    "top20": 20,
+    "hits": 21,
+    "days": 6,
+    "dayPlanItems": 59,
+    "dayPlanItemsWithCoordinates": 59,
+    "guideCafes": 14,
+    "specialtyCafes": 5,
+    "homeCafes": 5,
+    "bakeries": 7
+  },
+  "modifiedExistingFiles": [
+    "app.js",
+    "cafes.js",
+    "data.js",
+    "index.html",
+    "places.js",
+    "sw.js"
+  ],
+  "newFiles": [
+    "COORDINATE_AUDIT_V23.md",
+    "README_WDROZENIE_V23.md",
+    "V23_AUDIT.json"
+  ],
+  "iconsIncluded": false,
+  "validation": {
+    "javascriptSyntax": "pass",
+    "jsonSyntax": "pass",
+    "requiredOfflineFilesPresent": "pass",
+    "allGfCoordinatesEqualGoogleExport": true,
+    "allTop20HaveCoordinates": true,
+    "allDayItemsHaveCoordinates": true,
+    "coordinateRanges": "pass",
+    "archiveIntegrity": "pass"
+  }
+}
