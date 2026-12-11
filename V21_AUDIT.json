@@ -1,0 +1,67 @@
+{
+  "version": "v21",
+  "basePackage": "neapol-pwa-v20-github-pages.zip",
+  "baseSha256": "da077757db16bcc7681ee9b6b279ac871d7b269d8e790f4989aaf3441199e553",
+  "researchChecked": "11.12.2026",
+  "serviceWorkerCache": "napoli-v21-specialty-pourover",
+  "counts": {
+    "gf": 122,
+    "top20": 20,
+    "hits": 21,
+    "guide": 14,
+    "specialty": 5,
+    "specialtySpecificMethods": 4,
+    "bakeries": 7,
+    "homeCafes": 5,
+    "specialtyAllSourced": true,
+    "specialtyAllMapped": true
+  },
+  "specialtyNames": [
+    "Diaz Microtorrefazione",
+    "Zero – Healthy Bar & Specialty Coffee Napoli",
+    "Caffè Sansone – Artisan Microroastery",
+    "Ventimetriquadri – Specialty Coffee",
+    "Blue Turtle caffetteria"
+  ],
+  "validation": {
+    "javascriptSyntax": true,
+    "requiredOfflineFilesPresent": true,
+    "mobileViewport": "390x844",
+    "mobileHorizontalOverflow": false,
+    "browserRuntimeErrors": 0,
+    "allMainViewsRendered": true,
+    "specialtyCardsRendered": 5,
+    "specialtyMapRendered": true,
+    "versionLabel": "v21",
+    "unchangedV20CoreFilesByteIdentical": [
+      "data.js",
+      "places.js",
+      "guides.js",
+      "transport.js",
+      "gm-export.js",
+      "gm-import.js",
+      "export.html",
+      "import.html",
+      "leaflet.js",
+      "leaflet.css",
+      "manifest.json",
+      "dataset-audit.json",
+      "GUIDE_AUDIT.md",
+      "ROUTARD_AIC_GF_AUDIT.md"
+    ]
+  },
+  "modifiedExistingFiles": [
+    "app.js",
+    "cafes.js",
+    "index.html",
+    "style.css",
+    "sw.js",
+    "README.md"
+  ],
+  "newFiles": [
+    "README_WDROZENIE_V21.md",
+    "SPECIALTY_COFFEE_AUDIT.md",
+    "V21_AUDIT.json"
+  ],
+  "iconsIncluded": false
+}

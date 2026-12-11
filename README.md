@@ -1,4 +1,18 @@
-# Neapol 11–16.12.2026 – PWA v20
+# Neapol 11–16.12.2026 – PWA v21
+
+Wersja v21 została zbudowana bezpośrednio na kompletnej paczce `neapol-pwa-v20-github-pages.zip`. Poza opisaną niżej kartą specialty coffee i zmianą numeru wersji pliki danych planu, lokali GF, przewodników oraz transportu pozostały bez zmian.
+
+## Zmiany v21
+
+- Nowy widok `Jedzenie → ☕ Kawa → 🫘 Specialty i przelew`.
+- 5 sprawdzonych kawiarni specialty w Neapolu: Diaz Microtorrefazione, Zero, Caffè Sansone, Ventimetriquadri i Blue Turtle.
+- Przy każdym miejscu: adres, Google Maps, trasa z noclegu, godziny, szacowana odległość, opis specialty, status kawy przelewowej oraz potwierdzone metody.
+- 4 miejsca mają potwierdzoną konkretną metodę przelewową: V60, Chemex, AeroPress, French press, cuccumella lub cold brew/drip zależnie od lokalu. Blue Turtle ma potwierdzoną kawę filtrowaną, ale bez publicznie wskazanego drippera.
+- Osobna mapa z okrągłymi pinezkami dla wszystkich 5 miejsc i pinezką noclegu.
+- Oceny Google są pokazane wyłącznie ze wskazanym źródłem i datą snapshotu; dostępność konkretnego ziarna i metody należy potwierdzić przy barze.
+- Cache service workera: `napoli-v21-specialty-pourover`.
+
+Pełny audyt nowych danych znajduje się w `SPECIALTY_COFFEE_AUDIT.md`.
 
 Wersja v20 została zbudowana bezpośrednio na kompletnej paczce `neapol-pwa-v19-github-pages.zip`. Zachowano 122 lokale GF, dane FMGF i Google, filtry, sortowania, GPS, mapy, TOP 20, check-iny, import/eksport JSON, plan sześciu dni, Transport Assistant, Kartę Celiaka, ważne informacje, pogodę i oznaczenia przewodników/nagród.
 

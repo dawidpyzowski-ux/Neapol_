@@ -1,8 +1,10 @@
-// Neapol PWA v20 – kawa, kultowe kawiarnie, oceny Google i poranne wypieki.
+// Neapol PWA v21 – kawa, specialty coffee, przelewy, oceny Google i poranne wypieki.
 // Research: 10.12.2026. Godziny są snapshotem i mogą zmienić się sezonowo.
 window.NAPOLI_CAFES = {
   checked: '10.12.2026',
   ratingsNote: 'Oceny Google: snapshot z 10.12.2026; Leopoldo: zapis Google Maps z 08.12.2026. Liczby zmieniają się na bieżąco.',
+  specialtyChecked: '11.12.2026',
+  specialtyNote: 'Specialty coffee i metody przelewowe: weryfikacja 11.12.2026. Dostępność konkretnego ziarna i metody może zmieniać się z dnia na dzień – zapytaj baristę przed zamówieniem.',
   areas: [
     ['all','Wszystkie'],['centro','Centro Storico'],['vomero','Vomero'],
     ['toledo','Toledo / Plebiscito'],['lungomare','Lungomare'],
@@ -134,6 +136,71 @@ window.NAPOLI_CAFES = {
       fit:'Najwygodniejszy po przyjeździe lub przed pociągiem. Historyczne Pantaleone i Romolo są we wtorek zamknięte.',
        rating:3.9, reviews:911, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Bar-Moka-Salerno-2', ratingSourceLabel:'Restaurant Guru – sekcja Google',
       source:'http://www.barmokasalerno.it/'
+    }
+  ],
+  specialty: [
+    {
+      id:'specialty-diaz', n:'Diaz Microtorrefazione', priority:'Najbliżej noclegu · najlepszy pierwszy wybór',
+      address:'Via dei Tribunali 25, Napoli', q:'Diaz Microtorrefazione, Via dei Tribunali 25, Napoli', lat:40.8502064, lng:14.254866,
+      walk:'ok. 5–7 min / ok. 500 m – szacunek; sprawdź trasę na żywo',
+      hours:'Pn–Śr i Pt–Sb 07:00–19:00; Czw 09:00–19:00; Nd zamknięte (zweryfikowano 11.2026)',
+      specialty:'Rodzinna mikro-palarnia; ziarna palone na miejscu, single origin m.in. z Etiopii, Peru, Meksyku i Kolumbii.',
+      filter:'Tak – potwierdzone: V60, French press i tradycyjna cuccumella; źródło podaje też kawę filtrowaną, cold brew i nitro.',
+      filterStatus:'confirmed', methods:['V60','French press','Cuccumella'],
+      fit:'Najłatwiejsza szansa na przelew bez zmiany planu: lokal jest na Via dei Tribunali, kilka minut od noclegu.',
+      rating:4.8, reviews:2057, ratingChecked:'11.12.2026', ratingSource:'https://restaurantguru.com/Diaz-Microtorrefazione-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
+      source:'https://extract.coffee/cafe/diaz-naples', sourceLabel:'Metody i godziny – Extract Coffee'
+    },
+    {
+      id:'specialty-zero', n:'Zero – Healthy Bar & Specialty Coffee Napoli', priority:'V60 i AeroPress przy Via Toledo',
+      address:'Via Giuseppe Verdi 8, Napoli', q:'Zero Healthy Bar Specialty Coffee Napoli, Via Giuseppe Verdi 8, Napoli', lat:40.838596, lng:14.250236,
+      walk:'ok. 22–27 min / ok. 2 km – szacunek; sprawdź trasę na żywo',
+      hours:'Pn–Pt i Nd 08:00–22:00; Sb 08:00–22:30',
+      specialty:'Specialty coffee obok zdrowego jedzenia; rotacyjne ziarna, w aktualnym zestawieniu Vereda wskazano La Cabra.',
+      filter:'Tak – potwierdzone: V60, AeroPress i cold brew.',
+      filterStatus:'confirmed', methods:['V60','AeroPress','Cold brew'],
+      fit:'Dobra opcja przy Teatro di San Carlo, Municipio i Piazza del Plebiscito; nie trzeba jechać specjalnie na Vomero.',
+      rating:4.8, reviews:848, ratingChecked:'11.12.2026', ratingSource:'https://intravel.net/naples/restaurants-cafes/zero-healthy-bar-and-coffee', ratingSourceLabel:'InTravel – sekcja Google',
+      source:'https://www.vereda.guide/naples/zero-healthy-bar-specialty-coffee-napoli', sourceLabel:'Metody – Vereda',
+      hoursSource:'https://zerohealthy.it/menu-zero-napoli/'
+    },
+    {
+      id:'specialty-sansone', n:'Caffè Sansone – Artisan Microroastery', priority:'Najszerszy wybór metod przelewowych',
+      address:'Corso Vittorio Emanuele 610, Napoli', q:'Caffè Sansone, Corso Vittorio Emanuele 610, Napoli', lat:40.839590, lng:14.240165,
+      walk:'ok. 30–35 min / ok. 2,6 km – szacunek; sprawdź trasę na żywo',
+      hours:'Pn–Sb 07:00–20:00; Nd 07:00–14:00',
+      specialty:'Mikro-palarnia działająca od 2012 r.; rotacyjne arabiki single origin i palenie w małych partiach na miejscu.',
+      filter:'Tak – potwierdzone: V60, Chemex, AeroPress i French press. To najszersza potwierdzona lista metod w tym zestawieniu.',
+      filterStatus:'confirmed', methods:['V60','Chemex','AeroPress','French press'],
+      fit:'Najlepszy cel, jeśli chcesz porównać kilka metod. Pasuje do Chiaia / Corso Vittorio Emanuele; z noclegu to osobny spacer.',
+      rating:4.9, reviews:2816, ratingChecked:'11.12.2026', ratingSource:'https://restaurantguru.it/Caffetteria-Sansone-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
+      source:'https://www.vereda.guide/naples', sourceLabel:'Metody – Vereda',
+      hoursSource:'https://caffesansone.it/en/pages/dove-siamo'
+    },
+    {
+      id:'specialty-venti', n:'Ventimetriquadri – Specialty Coffee', priority:'Specialty na Vomero · V60',
+      address:'Via Gian Lorenzo Bernini 64A, Napoli', q:'Ventimetriquadri Specialty Coffee, Via Gian Lorenzo Bernini 64A, Napoli', lat:40.845340, lng:14.231612,
+      walk:'ok. 40–45 min / ok. 3,2 km pieszo pod górę – szacunek; lepiej połączyć z Vomero',
+      hours:'Pn–Śr zamknięte; Czw–Pt i Nd 10:00–15:00; Sb 10:00–17:00',
+      specialty:'Jeden z pionierów specialty coffee w Neapolu; ziarna zmieniają się rotacyjnie, obok espresso serwuje filtr i cold brew.',
+      filter:'Tak – V60 potwierdzone w przewodniku specialty; European Coffee Trip potwierdza także filter coffee i cold brew/drip.',
+      filterStatus:'confirmed', methods:['V60','Filter coffee','Cold brew / drip'],
+      fit:'Najlepiej w sobotę podczas planu na Vomero – przyjdź przed 17:00. Nie rób osobnego podejścia z centrum pieszo.',
+      rating:4.6, reviews:753, ratingChecked:'10.12.2026', ratingSource:'https://restaurantguru.it/Ventimetriquadri-Specialty-Coffee-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
+      source:'https://europeancoffeetrip.com/cafe/ventimetriquadri-naples/', sourceLabel:'Godziny i filtr – European Coffee Trip',
+      methodsSource:'https://spinach.guide/venues/ventimetriquadri-specialty-coffee-88863/'
+    },
+    {
+      id:'specialty-blue-turtle', n:'Blue Turtle caffetteria', priority:'Specialty, filtr i winyle w Chiaia',
+      address:'Passeggiata Colonna, Piazza Amedeo 16C, Napoli', q:'Blue Turtle caffetteria, Piazza Amedeo 16C, Napoli', lat:40.8372081, lng:14.2341806,
+      walk:'ok. 38–45 min / ok. 3,2 km – szacunek; sprawdź trasę na żywo',
+      hours:'Pn 10:00–13:30; Wt 20:00–23:30; Śr–Czw 10:00–13:30 i 16:00–19:30; Pt 10:30–13:30 i 19:00–23:59; Sb 10:30–13:30; Nd zamknięte – godziny nietypowe, sprawdź przed wyjściem',
+      specialty:'Listening café w Chiaia; espresso, kawa filtrowana i cold brew na ziarnach Garage Coffee Bros, do tego winyle i jazz.',
+      filter:'Kawa filtrowana jest potwierdzona, ale publiczne źródło nie wskazuje konkretnego drippera. Zapytaj na miejscu, jaka metoda jest dziś dostępna.',
+      filterStatus:'generic', methods:['Filter coffee','Cold brew'],
+      fit:'Pasuje do spaceru po Chiaia. Ze względu na dzielone godziny i brak otwarcia w niedzielę zawsze sprawdź przed wyjściem.',
+      rating:4.9, reviews:114, ratingChecked:'11.12.2026', ratingSource:'https://restaurantguru.it/Blue-Turtle-caffetteria-Naples', ratingSourceLabel:'Restaurant Guru – sekcja Google',
+      source:'https://extract.coffee/cafe/blueturtle-naples', sourceLabel:'Filtr i godziny – Extract Coffee'
     }
   ],
   homeCafes: [
