@@ -4,7 +4,7 @@
 const HOME = { name:"Nocleg – Largo Proprio d'Avellino 4", q:"Largo Proprio d'Avellino 4, 80138 Napoli", lat:40.85268, lng:14.25726 };
 
 const LINKS = {
-  artecard:"https://www.campaniartecard.it/campania-3-days/?lang=en",
+  artecard:"https://new.campaniartecard.it/it/pass/campania-artecard-3",
   santachiara:"https://www.monasterodisantachiara.it/orari/",
   sotterranea:"https://www.napolisotterranea.org/orari/",
   mann:"https://www.museoarcheologiconapoli.it/en/timetables-and-fares/",
@@ -222,8 +222,8 @@ const TODO = [
 const ARTECARD = [
  ["Zakup","2 karty Campania 3 giorni (41 €/os.) w aplikacji >artecard lub na stronie. Każda na OSOBNE konto e-mail i telefon. Zapisz numery kart."],
  ["Aktywacja","Nd 13.12 ok. 7:25 przed bramką Porta Nolana: „ATTIVA” → skan QR transportowego. Ważna Nd, Pn, Wt – każdy dzień do północy."],
- ["Muzea","QR muzealny w kasie. DARMOWE są 2 pierwsze miejsca: Pompeje (Nd), MANN (Pn). Dalej zniżki: katakumby (9 €), Paestum."],
- ["Transport","Metro, funikulary, Circumvesuviana, pociągi REGIONALE (nie Intercity). Poza kartą: Alibus, autobus 808, promy."],
+ ["Muzea","QR muzealny w kasie. DARMOWE są 2 pierwsze miejsca: Pompeje (Nd), MANN (Pn). Dalej zniżki: katakumby i Paestum; dokładne kwoty sprawdź przy rezerwacji / w kasie."],
+ ["Transport","Oficjalnie: autobusy/trolejbusy, metro ANM i EAV, funikulary, tramwaje, Circumvesuviana/Cumana/Circumflegrea, Regionale Trenitalia i Air Campania – tylko w celu dotarcia do miejsc Artecard. Wyłączone: Alibus, Sita Sud Sorrento–Positano–Amalfi, EAV Pompei–Vesuvio 808 i Campania Express."],
  ["Gdy nie działa","Bramka nie czyta → pokaż aplikację obsłudze („non funziona”). Aplikacja nie działa → kasjer może wpisać numer karty."],
  ["Sobota","Karta NIEAKTYWNA – nie skanuj jej nigdzie!"]
 ];

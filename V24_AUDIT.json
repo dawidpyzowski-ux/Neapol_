@@ -1,0 +1,39 @@
+{
+  "version": "v24",
+  "base": "neapol-pwa-v23-github-pages.zip",
+  "checked": "2026-12-11",
+  "newFeatures": {
+    "artecardTab": true,
+    "artecardPlannedRides": 7,
+    "artecardAttractions": 8,
+    "artecardOfficialSources": 5,
+    "morningAudioFiles": 6,
+    "morningAudioDurationRangeSeconds": [254.7, 306.8],
+    "pompeiiRoutes": 4,
+    "pompeiiExtensions": 2
+  },
+  "preserved": {
+    "masterMapPoints": 208,
+    "gfPlaces": 122,
+    "googleTop20": 20,
+    "specialtyCoffeePlaces": 5,
+    "coordinateAuditV23": true,
+    "transportAssistant": true,
+    "celiacCard": true,
+    "weatherAndVesuvius": true,
+    "importExport": true
+  },
+  "tests": {
+    "javascriptSyntax": "pass",
+    "audioFilesHttp200": "pass",
+    "audioDuration": "pass",
+    "mobileViewport390x844": "pass",
+    "horizontalOverflow": "none",
+    "pompeiiMap": "pass",
+    "artecardTab": "pass",
+    "masterMap": "pass",
+    "coffeeSpecialty": "pass",
+    "celiacCard": "pass",
+    "serviceWorker": "pass"
+  }
+}

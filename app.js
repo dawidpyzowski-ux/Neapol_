@@ -5,6 +5,8 @@ let mapMode=localStorage.getItem('mapMode')==='master'?'master':'day', masterSel
 let gfSort=localStorage.getItem('gfSort')||'default', gfRadius=localStorage.getItem('gfRadius')||'2';
 let gfPlaceType=localStorage.getItem('gfPlaceType')||'all', gfFoodTag=localStorage.getItem('gfFoodTag')||'all';
 let cafeMode=localStorage.getItem('cafeMode')||'guide', cafeArea=localStorage.getItem('cafeArea')||'all';
+let moreMode=localStorage.getItem('moreMode')==='artecard'?'artecard':'all';
+let pompeiiRouteId=localStorage.getItem('pompeiiRouteId')||'plan4';
 let gfGeo=null, gfGeoLoading=false, gfGeoError='';
 const maps=[];
 const todayISO=new Date().toLocaleDateString('sv-SE');
@@ -525,6 +527,42 @@ function guideHTML(d){
    ${g.sections.map(([h,t])=>h.startsWith('🌾')?`<div class="gfsec"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`:`<h3>${esc(h)}</h3><p>${esc(t)}</p>`).join('')}
   </div></details>`;
 }
+function audioGuideHTML(d){
+  const a=window.V24&&V24.audio&&V24.audio[d.id]; if(!a) return '';
+  return `<section class="morning-audio">
+    <div class="audio-title"><div><span class="audio-kicker">🎧 PORANNE NASTROJENIE</span><h2>${esc(a.title)}</h2></div><span class="audio-duration">${esc(a.duration)}</span></div>
+    <p>Gotowe nagranie offline: historia, ciekawostki, rytm dnia i rzeczy, na które warto zwrócić uwagę.</p>
+    <audio controls preload="metadata" src="${esc(a.file)}">Twoja przeglądarka nie obsługuje odtwarzacza audio.</audio>
+    <div class="audio-actions"><label>Tempo <select data-audio-speed><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select></label><a href="${esc(a.file)}" download>Pobierz MP3</a></div>
+    <details><summary>📝 Tekst nagrania</summary><div class="audio-transcript"><p>${esc(a.text).replace(/\n+/g,'</p><p>')}</p></div></details>
+  </section>`;
+}
+function currentPompeiiRoute(){
+  const routes=(window.V24&&V24.pompeii&&V24.pompeii.routes)||[];
+  return routes.find(r=>r.id===pompeiiRouteId)||routes[0];
+}
+function pompeiiRoutesHTML(d){
+  if(d.id!=='nd'||!window.V24||!V24.pompeii) return '';
+  const p=V24.pompeii,r=currentPompeiiRoute(); if(!r) return '';
+  return `<section class="pompeii-addon"><div class="section-title-row"><div><span class="audio-kicker">🗺️ DODATEK</span><h2>Trasy zwiedzania Pompejów</h2></div><span class="version-pill">offline</span></div>
+    <p class="pompeii-note">${esc(p.note)}</p>
+    <div class="pompeii-route-tabs">${p.routes.map(x=>`<button data-pompeii-route="${esc(x.id)}" class="${x.id===r.id?'active':''}">${x.recommended?'★ ':''}${esc(x.name)}<small>${esc(x.time)}</small></button>`).join('')}</div>
+    <div class="pompeii-route-summary"><b>${esc(r.name)} · ${esc(r.time)}</b>${esc(r.summary)}${r.official?`<a target="_blank" rel="noopener" href="${esc(r.url)}">Oficjalny opis trasy ›</a>`:'<span>Wariant ułożony pod wasz plan; nie jest oficjalną trasą parku.</span>'}</div>
+    ${mapHTML('pompeiiRouteMap',false)}
+    <ol class="pompeii-stops">${r.stops.map((s,i)=>`<li><span>${i+1}</span>${esc(s[0])}</li>`).join('')}</ol>
+    <h3>Dwa odległe rozszerzenia – wybierz jedno</h3><div class="pompeii-extensions">${p.extensions.map(x=>`<div><b>${esc(x.name)} · ${esc(x.time)}</b><span>${esc(x.stops.map(s=>s[0]).join(' → '))}</span><small>${esc(x.note)}</small></div>`).join('')}</div>
+    <div class="btns"><a class="btn" target="_blank" rel="noopener" href="${esc(p.source)}">Oficjalne trasy parku</a></div>
+  </section>`;
+}
+function bindV24Plan(d){
+  const audio=view.querySelector('.morning-audio audio'),speed=view.querySelector('[data-audio-speed]');
+  if(audio&&speed) speed.onchange=()=>{audio.playbackRate=Number(speed.value)||1;};
+  view.querySelectorAll('[data-pompeii-route]').forEach(b=>b.onclick=()=>{pompeiiRouteId=b.dataset.pompeiiRoute;localStorage.setItem('pompeiiRouteId',pompeiiRouteId);render();});
+  if(d.id==='nd'){
+    const r=currentPompeiiRoute();
+    if(r) makeMap('pompeiiRouteMap',r.stops.map((s,i)=>({lat:s[1],lng:s[2],label:i+1,cls:'pompei-route',popup:`<b>${i+1}. ${esc(s[0])}</b><br><a target="_blank" href="${gPlace(s[0]+', Pompei Scavi')}">📍 Google Maps</a>`})),{interactive:true,line:true});
+  }
+}
 function transportKeyFor(it){
   const t=it.title||'';
   if(t.includes('Funikular Centrale')) return 'vomeroUp';
@@ -565,7 +603,9 @@ function renderPlan(){
   view.className='';
   view.innerHTML=`<h1>${esc(d.label)} – ${esc(d.title)}</h1>
    <div class="cost">Koszt dnia ok. ${fmt(total)} / os. · ${fmt(total*2)} za 2 os.</div>
+   ${audioGuideHTML(d)}
    ${guideHTML(d)}
+   ${pompeiiRoutesHTML(d)}
    <div class="info i-walk"><b>🚶 Wyjście z noclegu</b>${esc(d.walk)}</div>
    <div class="info i-ac"><b>🎟 Artecard dziś</b>${esc(d.artecard)}</div>
    <details class="box"><summary>📌 Pamiętaj i ☁ pogoda</summary><div class="inner">
@@ -602,6 +642,7 @@ function renderPlan(){
   view.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const it=b.closest('.item');it.classList.toggle('open');b.textContent=(it.classList.contains('open')?'▾':'▸')+' Dlaczego warto';});
   const gb=document.getElementById('guideBox'); if(gb) gb.addEventListener('toggle',()=>localStorage.setItem('guideOpen',gb.open?'1':'0'));
   makeMap('minimap',dayPoints(d),{interactive:false,line:true});
+  bindV24Plan(d);
   bindRefresh();
   const n=view.querySelector('.item.now'); if(n) setTimeout(()=>n.scrollIntoView({block:'center'}),300);
 }
@@ -895,10 +936,35 @@ function renderTaste(){
 }
 
 /* ---------- WIĘCEJ ---------- */
+function moreModeSwitchHTML(){
+  return `<div class="more-mode-switch"><button data-more-mode="all" class="${moreMode==='all'?'active':''}">✅ Wszystko</button><button data-more-mode="artecard" class="${moreMode==='artecard'?'active':''}">🎟 Artecard – pewność</button></div>`;
+}
+function v24StatusClass(status){return status==='free'||status==='included'?'ok':(status==='discount'?'discount':(status==='out'?'out':'unknown'));}
+function artecardV24HTML(){
+  const a=window.V24&&V24.artecard; if(!a) return '<div class="info i-rem">Brak danych Artecard v24.</div>';
+  const row=x=>`<article class="arte-proof ${v24StatusClass(x.status)}"><div class="arte-proof-head"><span>${esc(x.day)}</span><b>${esc(x.label)}</b></div><h3>${esc(x.route||x.name)}</h3><p>${esc(x.note)}</p></article>`;
+  return `<section class="artecard-v24">
+    <div class="arte-hero"><span>ZWERYFIKOWANE ${esc(V24.checked)}</span><h1>🎟 ${esc(a.name)}</h1><p>${esc(a.price)} · ${esc(a.valid)}</p></div>
+    <div class="arte-activation"><b>Aktywacja zgodna z planem</b>${esc(a.activation)}</div>
+    <div class="arte-rules">${a.rules.map(r=>`<div><b>${esc(r[0])}</b><span>${esc(r[1])}</span></div>`).join('')}</div>
+    <h2>🚆 Jakie przejazdy obejmuje karta</h2>
+    <div class="arte-two-col"><div class="arte-list included"><h3>✓ Środki objęte</h3><ul>${a.transportIncluded.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="arte-list excluded"><h3>✕ Wyłączone wprost</h3><ul>${a.transportExcluded.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+    <div class="arte-warning"><b>Ważny warunek oficjalny</b>Transport jest ważny wyłącznie w celu dotarcia do miejsc objętych Artecard. Dlatego poniżej oddzielono przejazdy pewne od niepotwierdzonych.</div>
+    <h2>Wasze przejazdy – dzień po dniu</h2><div class="arte-proof-grid">${a.plannedRides.map(row).join('')}</div>
+    <h2>Wasze atrakcje – co jest za 0 €, ze zniżką i poza kartą</h2><div class="arte-proof-grid">${a.attractions.map(row).join('')}</div>
+    <div class="arte-legend"><span class="ok">potwierdzone / za 0 €</span><span class="discount">zniżka lub dopłata</span><span class="unknown">niepotwierdzone</span><span class="out">poza kartą</span></div>
+    <details class="box arte-sources" open><summary>Oficjalne źródła</summary><div class="inner"><p>Niepotwierdzone elementy są oznaczone zamiast zgadywania. Przy kasie lub w pojeździe pokaż tę kartę tylko jako notatkę – dokumentem przejazdu pozostaje QR w aplikacji Artecard.</p>${a.sources.map(s=>`<a target="_blank" rel="noopener" href="${esc(s[1])}">${esc(s[0])} ›</a>`).join('')}</div></details>
+  </section>`;
+}
 function renderMore(){
   view.className='';
+  if(moreMode==='artecard'){
+    view.innerHTML=moreModeSwitchHTML()+artecardV24HTML()+`<p class="d version-v24">Wersja aplikacji: v24 · źródła sprawdzone ${esc(V24.checked)}.</p>`;
+    view.querySelectorAll('[data-more-mode]').forEach(b=>b.onclick=()=>{moreMode=b.dataset.moreMode;localStorage.setItem('moreMode',moreMode);render();});
+    return;
+  }
   const st=store('todo',{}); TODO.filter(t=>t.done&&st[t.id]===undefined).forEach(t=>st[t.id]=true); localStorage.setItem('todo',JSON.stringify(st));
-  view.innerHTML=criticalInfoHTML()+weatherPanelHTML()+`<h1>Do zrobienia przed wyjazdem</h1>`+TODO.map(t=>`
+  view.innerHTML=moreModeSwitchHTML()+criticalInfoHTML()+weatherPanelHTML()+`<h1>Do zrobienia przed wyjazdem</h1>`+TODO.map(t=>`
    <label class="todo ${st[t.id]?'done':''}"><input type="checkbox" data-id="${t.id}" ${st[t.id]?'checked':''}>
     <div><div class="t">${esc(t.t)}</div><div class="d">${esc(t.d)}</div><a href="${t.l}" target="_blank">Otwórz ›</a></div></label>`).join('')+
    transportAllHTML()+
@@ -908,7 +974,8 @@ function renderMore(){
     `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
      ${awardAuditHTML()}
      ${guideAuditHTML()}
-      <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v23 · baza: pełna v22 · zweryfikowane współrzędne wszystkich punktów · Master mapa wszystkich istniejących punktów z filtrami, rozróżnieniem ikon, linkami do Google Maps i przyciskiem lokalizacji · 122 lokale GF · karta „Kawa”: specialty coffee i potwierdzone metody przelewowe, kultowe kawiarnie, snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
+      <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v24 · baza: pełna v23 · zweryfikowana karta „Artecard – pewność” · 6 porannych nagrań MP3 z tekstami offline · mapy tras Pompejów · zweryfikowane współrzędne wszystkich punktów · Master mapa wszystkich istniejących punktów z filtrami, rozróżnieniem ikon, linkami do Google Maps i przyciskiem lokalizacji · 122 lokale GF · karta „Kawa”: specialty coffee i potwierdzone metody przelewowe, kultowe kawiarnie, snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
+  view.querySelectorAll('[data-more-mode]').forEach(b=>b.onclick=()=>{moreMode=b.dataset.moreMode;localStorage.setItem('moreMode',moreMode);render();});
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
   const guideFilter=document.getElementById('guideFilter'); if(guideFilter) guideFilter.oninput=()=>{const q=fold(guideFilter.value);document.querySelectorAll('#guideFullTable tbody tr').forEach(r=>r.hidden=q&&!fold(r.textContent).includes(q));};
   const weatherRefresh=document.getElementById('weatherRefresh'); if(weatherRefresh) weatherRefresh.onclick=()=>refreshWeather(true);
