@@ -527,13 +527,63 @@ function guideHTML(d){
    ${g.sections.map(([h,t])=>h.startsWith('🌾')?`<div class="gfsec"><h3>${esc(h)}</h3><p>${esc(t)}</p></div>`:`<h3>${esc(h)}</h3><p>${esc(t)}</p>`).join('')}
   </div></details>`;
 }
+const morningSpeech={
+  token:0,chunks:[],index:0,paused:false,root:null,utterance:null,
+  supported(){return 'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;},
+  setState(state,message){
+    if(!this.root)return;
+    const status=this.root.querySelector('[data-speech-status]');if(status)status.textContent=message||'';
+    const read=this.root.querySelector('[data-speech-read]'),pause=this.root.querySelector('[data-speech-pause]'),resume=this.root.querySelector('[data-speech-resume]'),stop=this.root.querySelector('[data-speech-stop]');
+    if(read)read.disabled=state==='speaking'||state==='paused';
+    if(pause)pause.disabled=state!=='speaking';
+    if(resume)resume.disabled=state!=='paused';
+    if(stop)stop.disabled=state!=='speaking'&&state!=='paused';
+  },
+  stop(showStatus=true){
+    this.token++;this.paused=false;this.chunks=[];this.index=0;this.utterance=null;
+    if(this.supported())window.speechSynthesis.cancel();
+    if(showStatus)this.setState('idle','Zatrzymano.');
+    this.root=null;
+  },
+  start(text,root,voice,rate){
+    this.stop(false);this.root=root;this.chunks=speechChunks(text);this.index=0;this.paused=false;this.token++;
+    this.voice=voice||null;this.rate=rate||1;this.setState('speaking',`Czytam 1 z ${this.chunks.length}…`);this.speakNext(this.token);
+  },
+  speakNext(token){
+    if(token!==this.token||!this.root)return;
+    if(this.index>=this.chunks.length){this.setState('idle','Zakończono czytanie.');this.root=null;return;}
+    const u=new SpeechSynthesisUtterance(this.chunks[this.index]);this.utterance=u;u.lang=(this.voice&&this.voice.lang)||'pl-PL';u.rate=this.rate;u.pitch=1;if(this.voice)u.voice=this.voice;
+    u.onend=()=>{if(token!==this.token||this.paused)return;this.index++;this.setState('speaking',this.index<this.chunks.length?`Czytam ${this.index+1} z ${this.chunks.length}…`:'Kończę…');this.speakNext(token);};
+    u.onerror=e=>{if(token!==this.token||e.error==='canceled'||e.error==='interrupted')return;this.setState('idle','Nie udało się uruchomić głosu. Użyj nagrania MP3 poniżej.');this.root=null;};
+    window.speechSynthesis.speak(u);
+  },
+  pause(){if(!this.supported()||!this.root||this.paused)return;window.speechSynthesis.pause();this.paused=true;this.setState('paused','Pauza.');},
+  resume(){if(!this.supported()||!this.root||!this.paused)return;window.speechSynthesis.resume();this.paused=false;this.setState('speaking',`Czytam ${this.index+1} z ${this.chunks.length}…`);}
+};
+function speechChunks(text){
+  const sentences=String(text||'').replace(/\s+/g,' ').trim().match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
+  const out=[];let part='';
+  const add=s=>{s=s.trim();if(!s)return;if((part+' '+s).trim().length<=220){part=(part+' '+s).trim();return;}if(part){out.push(part);part='';}while(s.length>220){let cut=s.lastIndexOf(' ',220);if(cut<80)cut=220;out.push(s.slice(0,cut).trim());s=s.slice(cut).trim();}part=s;};
+  sentences.forEach(add);if(part)out.push(part);return out;
+}
+function polishSpeechVoices(){return window.speechSynthesis.getVoices().filter(v=>/^pl([_-]|$)/i.test(v.lang)||/polsk/i.test(v.lang));}
+function speechVoiceScore(v){const n=`${v.name} ${v.voiceURI}`.toLowerCase();let s=/zosia/.test(n)?100:0;if(/rozszerz|enhanced|premium/.test(n))s+=40;if(v.default)s+=5;return s;}
+function preferredSpeechVoice(voices){return voices.slice().sort((a,b)=>speechVoiceScore(b)-speechVoiceScore(a)||a.name.localeCompare(b.name,'pl'))[0]||null;}
 function audioGuideHTML(d){
   const a=window.V24&&V24.audio&&V24.audio[d.id]; if(!a) return '';
-  return `<section class="morning-audio">
+  const savedRate=Number(localStorage.getItem('morningSpeechRate'))||1;
+  return `<section class="morning-audio" data-speech-day="${esc(d.id)}">
     <div class="audio-title"><div><span class="audio-kicker">🎧 PORANNE NASTROJENIE</span><h2>${esc(a.title)}</h2></div><span class="audio-duration">${esc(a.duration)}</span></div>
-    <p>Gotowe nagranie offline: historia, ciekawostki, rytm dnia i rzeczy, na które warto zwrócić uwagę.</p>
-    <audio controls preload="metadata" src="${esc(a.file)}">Twoja przeglądarka nie obsługuje odtwarzacza audio.</audio>
-    <div class="audio-actions"><label>Tempo <select data-audio-speed><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select></label><a href="${esc(a.file)}" download>Pobierz MP3</a></div>
+    <p>Historia, ciekawostki, rytm dnia i rzeczy, na które warto zwrócić uwagę.</p>
+    <div class="iphone-speech">
+      <button type="button" class="speech-read" data-speech-read>🔊 Czytaj głosem iPhone'a</button>
+      <div class="speech-settings"><label>Polski głos<select data-speech-voice><option value="">Ładowanie głosów…</option></select></label><label>Tempo <span><input data-speech-rate type="range" min="0.75" max="1.35" step="0.05" value="${savedRate}"><output data-speech-rate-value>${String(savedRate).replace('.',',')}×</output></span></label></div>
+      <div class="speech-controls"><button type="button" data-speech-pause disabled>⏸ Pauza</button><button type="button" data-speech-resume disabled>▶ Wznów</button><button type="button" data-speech-stop disabled>⏹ Stop</button></div>
+      <p class="speech-status" data-speech-status aria-live="polite">Wybierz głos i naciśnij „Czytaj”.</p>
+      <p class="speech-help" data-speech-help hidden></p>
+    </div>
+    <div class="mp3-fallback"><b>MP3 – zapas offline</b><audio controls preload="metadata" src="${esc(a.file)}">Twoja przeglądarka nie obsługuje odtwarzacza audio.</audio>
+    <div class="audio-actions"><label>Tempo MP3 <select data-audio-speed><option value="0.9">0,9×</option><option value="1" selected>1×</option><option value="1.15">1,15×</option><option value="1.3">1,3×</option></select></label><a href="${esc(a.file)}" download>Pobierz MP3</a></div></div>
     <details><summary>📝 Tekst nagrania</summary><div class="audio-transcript"><p>${esc(a.text).replace(/\n+/g,'</p><p>')}</p></div></details>
   </section>`;
 }
@@ -555,8 +605,30 @@ function pompeiiRoutesHTML(d){
   </section>`;
 }
 function bindV24Plan(d){
-  const audio=view.querySelector('.morning-audio audio'),speed=view.querySelector('[data-audio-speed]');
+  const root=view.querySelector('.morning-audio'),audio=root&&root.querySelector('audio'),speed=root&&root.querySelector('[data-audio-speed]');
   if(audio&&speed) speed.onchange=()=>{audio.playbackRate=Number(speed.value)||1;};
+  if(root){
+    const read=root.querySelector('[data-speech-read]'),voiceSelect=root.querySelector('[data-speech-voice]'),rate=root.querySelector('[data-speech-rate]'),rateValue=root.querySelector('[data-speech-rate-value]'),help=root.querySelector('[data-speech-help]');
+    const populateVoices=()=>{
+      if(!morningSpeech.supported()){read.disabled=true;voiceSelect.disabled=true;rate.disabled=true;root.querySelector('[data-speech-status]').textContent='Synteza mowy nie jest dostępna w tej przeglądarce. Użyj MP3 poniżej.';return;}
+      const voices=polishSpeechVoices(),saved=localStorage.getItem('morningSpeechVoice'),best=voices.find(v=>v.voiceURI===saved)||preferredSpeechVoice(voices);
+      voiceSelect.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}" ${best&&v.voiceURI===best.voiceURI?'selected':''}>${esc(v.name)}${v.lang?` (${esc(v.lang)})`:''}</option>`).join(''):'<option value="">Brak polskiego głosu</option>';
+      read.disabled=!voices.length;
+      const name=best?`${best.name} ${best.voiceURI}`:'';
+      if(!voices.length){help.hidden=false;help.textContent='Pobierz głos: Ustawienia → Dostępność → Treść mówiona → Głosy → Polski → Zosia (rozszerzony).';}
+      else if(!/zosia/i.test(name)){help.hidden=false;help.textContent='Głos premium Zosia nie jest dostępny. Pobierz go: Ustawienia → Dostępność → Treść mówiona → Głosy → Polski → Zosia (rozszerzony).';}
+      else if(!/rozszerz|enhanced|premium/i.test(name)){help.hidden=false;help.textContent='Wybrano Zosię. Safari może nie pokazywać wariantu jakości. Jeśli głos brzmi podstawowo: Ustawienia → Dostępność → Treść mówiona → Głosy → Polski → Zosia (rozszerzony).';}
+      else help.hidden=true;
+    };
+    populateVoices();if(morningSpeech.supported()){window.speechSynthesis.onvoiceschanged=populateVoices;setTimeout(populateVoices,300);setTimeout(populateVoices,1200);}
+    voiceSelect.onchange=()=>{localStorage.setItem('morningSpeechVoice',voiceSelect.value);morningSpeech.stop();populateVoices();};
+    rate.oninput=()=>{rateValue.textContent=rate.value.replace('.',',')+'×';localStorage.setItem('morningSpeechRate',rate.value);morningSpeech.rate=Number(rate.value)||1;};
+    read.onclick=()=>{audio.pause();const voices=polishSpeechVoices(),voice=voices.find(v=>v.voiceURI===voiceSelect.value)||preferredSpeechVoice(voices);if(!voice){populateVoices();return;}localStorage.setItem('morningSpeechVoice',voice.voiceURI);morningSpeech.start(V24.audio[d.id].text,root,voice,Number(rate.value)||1);};
+    root.querySelector('[data-speech-pause]').onclick=()=>morningSpeech.pause();
+    root.querySelector('[data-speech-resume]').onclick=()=>morningSpeech.resume();
+    root.querySelector('[data-speech-stop]').onclick=()=>morningSpeech.stop();
+    audio.onplay=()=>morningSpeech.stop(false);
+  }
   view.querySelectorAll('[data-pompeii-route]').forEach(b=>b.onclick=()=>{pompeiiRouteId=b.dataset.pompeiiRoute;localStorage.setItem('pompeiiRouteId',pompeiiRouteId);render();});
   if(d.id==='nd'){
     const r=currentPompeiiRoute();
@@ -959,7 +1031,7 @@ function artecardV24HTML(){
 function renderMore(){
   view.className='';
   if(moreMode==='artecard'){
-    view.innerHTML=moreModeSwitchHTML()+artecardV24HTML()+`<p class="d version-v24">Wersja aplikacji: v24 · źródła sprawdzone ${esc(V24.checked)}.</p>`;
+    view.innerHTML=moreModeSwitchHTML()+artecardV24HTML()+`<p class="d version-v24">Wersja aplikacji: v25 · źródła sprawdzone ${esc(V24.checked)}.</p>`;
     view.querySelectorAll('[data-more-mode]').forEach(b=>b.onclick=()=>{moreMode=b.dataset.moreMode;localStorage.setItem('moreMode',moreMode);render();});
     return;
   }
@@ -974,7 +1046,7 @@ function renderMore(){
     `<div class="btns"><a class="btn" target="_blank" href="${LINKS.artecard}">Strona Artecard</a></div>
      ${awardAuditHTML()}
      ${guideAuditHTML()}
-      <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v24 · baza: pełna v23 · zweryfikowana karta „Artecard – pewność” · 6 porannych nagrań MP3 z tekstami offline · mapy tras Pompejów · zweryfikowane współrzędne wszystkich punktów · Master mapa wszystkich istniejących punktów z filtrami, rozróżnieniem ikon, linkami do Google Maps i przyciskiem lokalizacji · 122 lokale GF · karta „Kawa”: specialty coffee i potwierdzone metody przelewowe, kultowe kawiarnie, snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
+       <p class="d" style="margin-top:20px;color:#888">Wersja aplikacji: v25 · baza: pełna v24 · poranne teksty czytane polskim głosem iPhone'a z wyborem głosu, regulacją tempa i sterowaniem pauza/wznów/stop; 6 nagrań MP3 pozostaje jako zapas offline · zweryfikowana karta „Artecard – pewność” · mapy tras Pompejów · zweryfikowane współrzędne wszystkich punktów · Master mapa wszystkich istniejących punktów z filtrami, rozróżnieniem ikon, linkami do Google Maps i przyciskiem lokalizacji · 122 lokale GF · karta „Kawa”: specialty coffee i potwierdzone metody przelewowe, kultowe kawiarnie, snapshoty ocen Google, mapa porannych piekarni i dobre kawiarnie blisko noclegu · Karta Celiaka · ważne informacje · pogoda i Wezuwiusz · Routard / nagrody GF / AIC · Transport Assistant · Michelin i Gault&amp;Millau · stadion · Vietri sul Mare · wszystkie wcześniejsze filtry, mapy, oceny i dane zachowane.</p>`;
   view.querySelectorAll('[data-more-mode]').forEach(b=>b.onclick=()=>{moreMode=b.dataset.moreMode;localStorage.setItem('moreMode',moreMode);render();});
   view.querySelectorAll('.todo input').forEach(c=>c.onchange=()=>{st[c.dataset.id]=c.checked;localStorage.setItem('todo',JSON.stringify(st));c.closest('.todo').classList.toggle('done',c.checked);});
   const guideFilter=document.getElementById('guideFilter'); if(guideFilter) guideFilter.oninput=()=>{const q=fold(guideFilter.value);document.querySelectorAll('#guideFullTable tbody tr').forEach(r=>r.hidden=q&&!fold(r.textContent).includes(q));};
@@ -983,6 +1055,7 @@ function renderMore(){
 }
 
 function render(){
+  morningSpeech.stop(false);
   destroyMaps();
   renderTabs();
   ({plan:renderPlan,map:renderMap,gf:renderGF,food:renderFood,more:renderMore})[page]();

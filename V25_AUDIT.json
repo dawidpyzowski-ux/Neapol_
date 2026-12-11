@@ -1,0 +1,42 @@
+{
+  "version": "v25",
+  "base": "neapol-pwa-v24-github-pages.zip",
+  "scope": "morning narration module and version/cache metadata only",
+  "newFeatures": {
+    "iphoneWebSpeech": true,
+    "preferredVoice": "Zosia enhanced/premium when exposed by iOS",
+    "polishVoiceSelector": true,
+    "speechRateRange": [0.75, 1.35],
+    "controls": ["pause", "resume", "stop"],
+    "premiumVoiceInstallInstruction": true,
+    "speechTextChunking": true,
+    "mp3FallbackFiles": 6
+  },
+  "preservedFromV24": {
+    "unchangedDataAndFeatureFiles": true,
+    "morningTexts": 6,
+    "morningMp3Files": 6,
+    "masterMapPoints": 208,
+    "gfPlaces": 122,
+    "googleTop20": 20,
+    "specialtyCoffeePlaces": 5,
+    "coordinateAuditV23": true,
+    "transportAssistant": true,
+    "artecard": true,
+    "pompeiiRoutes": true,
+    "celiacCard": true,
+    "weatherAndVesuvius": true,
+    "importExport": true,
+    "iconsExcludedAsInV24": true
+  },
+  "changedExistingFiles": ["app.js", "index.html", "style.css", "sw.js", "v24.js"],
+  "tests": {
+    "allJavaScriptSyntax": "pass",
+    "v24HashPreservationOutsideAllowedFiles": "pass",
+    "speechChunkMax220Characters": "pass",
+    "zosiaPremiumPreference": "pass",
+    "speechSequenceState": "pass",
+    "requiredAssetsHttp200": "pass",
+    "physicalIPhoneTest": "not run"
+  }
+}

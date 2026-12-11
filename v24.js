@@ -1,7 +1,7 @@
-// Neapol PWA v24 – potwierdzone zasady Artecard, poranne nagrania i trasy po Pompejach.
+// Neapol PWA v25 – dane v24 zachowane; poranne teksty obsługuje też głos iPhone'a.
 // Źródła Artecard sprawdzone 11.12.2026; trasy Pompejów: oficjalny serwis parku.
 const V24 = {
-  version:'v24',
+  version:'v25',
   checked:'11.12.2026',
   artecard:{
     name:'Campania Artecard 3 giorni',
